@@ -1,26 +1,12 @@
 import { IReactProps } from '@/settings/type';
-import { memo } from 'react';
 
-type T = IReactProps & {
+export type TPanelProps = IReactProps & {
   label: string;
+  /** 放在分頁按鈕上，可用 document.querySelector('#id').click() 切換 */
   id?: string;
   defaultChecked?: boolean;
 };
 
-const Panel = memo(({ id, children, label, defaultChecked = false }: T) => (
-  <>
-    <input
-      id={id}
-      type='radio'
-      name='tab'
-      role='tab'
-      className='tab text-nowrap'
-      aria-label={label}
-      defaultChecked={defaultChecked}
-    />
-    <div role='tabpanel' className='tab-content rounded-box border-base-300 bg-base-100 p-6'>
-      {children}
-    </div>
-  </>
-));
+/** 只用來描述一個分頁，實際渲染由 <Tab> 負責 */
+const Panel = ({ children }: TPanelProps) => <>{children}</>;
 export default Panel;

@@ -1,6 +1,7 @@
 import Alert from '@/components/alert';
 import LoadingProcess from '@/components/loadingProcess';
 import Modal from '@/components/modal';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { Context, InitialState, Reducer } from '@/settings/constant';
 import { ActionType } from '@/settings/type';
 import { Auth0Provider } from '@auth0/auth0-react';
@@ -26,14 +27,16 @@ const AdminApp = () => {
       }}
     >
       <Context.Provider {...{ value }}>
-        <div className='App'>
-          <BrowserRouter basename='/admin'>
-            <RoutePages />
-          </BrowserRouter>
-        </div>
-        {value[0][ActionType.Modal].enabled && <Modal />}
-        {value[0][ActionType.Alert].enabled && <Alert />}
-        {value[0][ActionType.LoadingProcess]?.enabled && <LoadingProcess />}
+        <TooltipProvider>
+          <div className='App'>
+            <BrowserRouter basename='/admin'>
+              <RoutePages />
+            </BrowserRouter>
+          </div>
+          {value[0][ActionType.Modal].enabled && <Modal />}
+          {value[0][ActionType.Alert].enabled && <Alert />}
+          {value[0][ActionType.LoadingProcess]?.enabled && <LoadingProcess />}
+        </TooltipProvider>
       </Context.Provider>
     </Auth0Provider>
   );

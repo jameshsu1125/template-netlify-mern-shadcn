@@ -85,7 +85,7 @@ Vite + React 19（src/）
 | :------- | :-------------------------------------------- |
 | 前端框架 | React 19、React Router 7                      |
 | 建置工具 | Vite、TypeScript                              |
-| 樣式     | Tailwind CSS 4 + daisyUI、Less                |
+| 樣式     | Tailwind CSS 4 + shadcn/ui（Radix）、Less     |
 | 登入     | Auth0（`@auth0/auth0-react`）                 |
 | 富文字   | Tiptap 3                                      |
 | 後端     | Express、serverless-http、mongoose            |
@@ -174,7 +174,7 @@ npm run dev
 | `VITE_SUBSCRIPTION`        | 網站描述，用於 `og:description`                             |
 | `VITE_URL`                 | 網站網址，用於 `og:url`，也是 gh-pages 部署後自動開啟的網址 |
 | `VITE_FACEBOOK_ID`         | Facebook App ID，用於 `fb:app_id`                           |
-| `VITE_DEFAULT_THEME`       | 預設的 daisyUI 主題，例如 `light`、`cupcake`、`luxury`      |
+| `VITE_DEFAULT_THEME`       | 前台預設主題：`light` 或 `dark`（寫進 `<html class>`）      |
 | `VITE_404_CONTACT_ADDRESS` | 404 頁面「Contact support」連結使用的 email                 |
 | `VITE_MOCKING`             | 填 `true` 時啟用 MSW，由瀏覽器端攔截 API                    |
 | `VITE_API_PATH`            | 正式環境的 API 位址，不填則使用 `./api`                     |
@@ -257,7 +257,8 @@ exports.onExecutePostLogin = async (event, api) => {
 | `vite.config.ts`      | Vite 設定：根目錄為 `src/pages`、輸出到 `dist`、`@` 別名、`/api` 代理到 `localhost:8888`、注入 HTML 變數 |
 | `netlify.toml`        | Netlify 設定：Functions 打包方式、`/api/*` 轉發規則、CORS header                                         |
 | `public/_redirects`   | 靜態站轉發：`/api/*` 轉到 Functions，`/admin`、`/album` 回到 `index.html`                                |
-| `tailwind.config.css` | Tailwind 4 與 daisyUI 設定（啟用全部主題）                                                               |
+| `tailwind.config.css` | Tailwind 4 與 shadcn 的淺色／深色色彩變數                                                                |
+| `components.json`     | shadcn CLI 設定：元件產生到 `src/components/ui/`，`cn()` 在 `src/lib/utils.ts`                           |
 | `AGENTS.md`           | 給 AI coding agent 讀的專案指引（人類不需要閱讀）                                                        |
 
 ## 運作方式
@@ -364,6 +365,22 @@ const Demo = () => {
 ### 新增一個共用元件
 
 在 `src/components/<元件名稱>/` 建立 `index.tsx`，並在同一個資料夾放一份 `README.md` 說明用途、Props 與用法，格式可參考現有元件。
+
+### 新增 shadcn 元件
+
+專案裝了 shadcn 官方的 agent skill（`.claude/skills/shadcn/`），Claude Code 等 AI 代理做 UI 時會依它的規範撰寫；與專案的衝突處理見 [AGENTS.md 13.1](AGENTS.md#131-shadcn-skill必守)。更新 skill：`npx skills update shadcn -p`。
+
+```bash
+npx shadcn@latest add <元件名稱>
+```
+
+本專案的 CLI 有三個已知狀況，照下面處理：
+
+- `package.json` 的 `packageManager` 寫 yarn、根目錄有 `deno.lock`，CLI 會改用 yarn 或 deno 安裝而失敗。執行前暫時移走這兩樣，完成後還原。
+- 既有的 peer 衝突（見「已知限制」）會讓 `npm install` 失敗，執行時加上環境變數 `npm_config_legacy_peer_deps=true`。
+- 產生的檔案可能寫成 `import { cn } from "cn"`，並在 `package.json` 多裝一個 `cn` 套件。改成 `@/lib/utils`，再 `npm uninstall cn --legacy-peer-deps`。
+
+產生後跑 `npx prettier --write src/components/ui` 統一格式。
 
 ## 建置與部署
 
@@ -478,6 +495,7 @@ npm run deploy
    > 例：`ActionType`、`AlertType`、`ModalType`
 7. CSS class：連字號（kebab-case）
    > 例：`.button-group`、`.button-label`
+8. 例外：`src/components/ui/` 與 `src/hooks/use-mobile.ts` 由 shadcn CLI 產生，沿用 shadcn 的 kebab-case 檔名與 `function` 寫法，不要改名
 
 詳細說明可參考 [Naming Conventions](https://medium.com/@code.ceeker/naming-conventions-camel-case-pascal-case-kebab-case-and-more-dc4e515b9652)。
 

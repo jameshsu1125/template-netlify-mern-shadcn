@@ -10,7 +10,7 @@
 | `alert`          | 全域提示 | 右下角的短暫訊息（資訊、成功、警告、錯誤）                        | [README](alert/README.md)          |
 | `modal`          | 全域提示 | 置中的對話視窗，可放任意內容與按鈕                                | [README](modal/README.md)          |
 | `confirm`        | 通用     | 頂部確認列（Accept／Deny）                                        | [README](confirm/README.md)        |
-| `button`         | 通用     | daisyUI 按鈕的簡單封裝，可用 class 覆寫樣式                       | [README](button/README.md)         |
+| `button`         | 通用     | shadcn `Button` 的薄包裝（舊 API），可用 class 覆寫樣式           | [README](button/README.md)         |
 | `tab`            | 通用     | 分頁標籤（`Tab` 與 `Tab.Panel`）                                  | [README](tab/README.md)            |
 | `drawer`         | 版型     | 後台版面：側邊欄、導覽列、使用者列                                | [README](drawer/README.md)         |
 | `album`          | 功能     | 圖片管理：資料夾樹、縮圖瀏覽、拖放多張上傳、複製網址 / 插入、刪除 | [README](album/README.md)          |
@@ -55,7 +55,7 @@ Drawer（後台版面）
 
 ## 使用的樣式工具
 
-- **Tailwind CSS 4 + daisyUI 5**：絕大多數樣式都用 class 完成（例如 `btn`、`alert`、`modal`、`tabs`、`drawer`）。
+- **Tailwind CSS 4 + shadcn/ui**：基礎元件放在 `src/components/ui/`（由 shadcn CLI 產生，檔名是 kebab-case，例如 `dropdown-menu.tsx`），以 `@/components/ui/<名稱>` 匯入；顏色用 shadcn 語意色（`bg-background`、`text-muted-foreground`、`bg-primary`…）。
 - **tailwind-merge**：`twMerge` 用來合併 class，讓呼叫端傳進來的 class 可以覆寫預設值。
 - **Less**：只有 `loadingProcess` 與 `tiptab` 需要額外的樣式檔。
 - **react-icons**：圖示來源。

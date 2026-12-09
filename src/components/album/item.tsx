@@ -1,3 +1,12 @@
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Context } from '@/settings/constant';
 import { ActionType } from '@/settings/type';
 import { memo, useContext, useEffect, useState } from 'react';
@@ -30,11 +39,14 @@ const FolderItem = memo(({ item }: { item: TUploadRespond }) => {
     setContext({ type: ActionType.Album, state: { folder: joinPath(folder, item.filename) } });
 
   return (
-    <div className='card card-sm card-border bg-base-100 hover:bg-base-200 ring-2 ring-transparent transition-colors'>
-      <figure className='bg-base-200 aspect-square cursor-pointer' onClick={open}>
-        <FaFolder className='text-base-content/40 size-14' />
+    <div className='bg-card hover:bg-muted flex flex-col overflow-hidden rounded-lg border ring-2 ring-transparent transition-colors'>
+      <figure
+        className='bg-muted flex aspect-square cursor-pointer items-center justify-center'
+        onClick={open}
+      >
+        <FaFolder className='text-muted-foreground/60 size-14' />
       </figure>
-      <div className='card-body flex-row items-center gap-1 px-3 py-2'>
+      <div className='flex flex-row items-center gap-1 px-3 py-2'>
         <button
           type='button'
           className='min-w-0 flex-1 cursor-pointer truncate text-left text-sm font-medium'
@@ -43,34 +55,32 @@ const FolderItem = memo(({ item }: { item: TUploadRespond }) => {
         >
           {item.filename}
         </button>
-        <details className='dropdown dropdown-end'>
-          <summary className='btn btn-ghost btn-xs btn-square' aria-label='更多'>
-            <FaEllipsisVertical />
-          </summary>
-          <ul className='menu dropdown-content bg-base-100 rounded-box z-10 w-36 p-2 shadow-sm'>
-            <li>
-              <button
-                type='button'
-                className='text-error'
-                onClick={(e) => {
-                  e.currentTarget.closest('details')?.removeAttribute('open');
-                  setState((S) => ({
-                    ...S,
-                    confirm: {
-                      title: '刪除資料夾',
-                      body: `確定要刪除資料夾「${item.filename}」與裡面所有的檔案嗎？`,
-                      // folders carry a trailing slash, the only signal the backend uses
-                      public_id: [item.public_id],
-                    },
-                  }));
-                }}
-              >
-                <MdDeleteOutline />
-                刪除資料夾
-              </button>
-            </li>
-          </ul>
-        </details>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant='ghost' size='icon-xs' aria-label='更多'>
+              <FaEllipsisVertical />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align='end' className='w-36'>
+            <DropdownMenuItem
+              variant='destructive'
+              onSelect={() =>
+                setState((S) => ({
+                  ...S,
+                  confirm: {
+                    title: '刪除資料夾',
+                    body: `確定要刪除資料夾「${item.filename}」與裡面所有的檔案嗎？`,
+                    // folders carry a trailing slash, the only signal the backend uses
+                    public_id: [item.public_id],
+                  },
+                }))
+              }
+            >
+              <MdDeleteOutline />
+              刪除資料夾
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
   );
@@ -90,33 +100,31 @@ const ImageItem = memo(({ item }: { item: TUploadRespond }) => {
       <div
         className={twMerge(
           // the ring is always there and only changes color, so selecting never shifts anything
-          'card card-sm card-border bg-base-100 w-full cursor-pointer ring-2 ring-transparent transition-colors',
+          'bg-card flex w-full cursor-pointer flex-col overflow-hidden rounded-lg border ring-2 ring-transparent transition-colors',
           checked ? 'border-primary ring-primary' : '',
-          active && !checked ? 'border-base-content/40 ring-base-content/40' : '',
+          active && !checked ? 'border-foreground/40 ring-foreground/40' : '',
         )}
         onClick={() => setState((S) => ({ ...S, detail: item }))}
       >
-        <figure className='bg-base-200 relative aspect-square'>
+        <figure className='bg-muted relative aspect-square'>
           <img src={item.secure_url} alt={name} loading='lazy' className='size-full object-cover' />
           {/* inside the card, so the sticky selection bar above never covers it */}
-          <span
+          <Badge
             aria-hidden={!checked}
             className={twMerge(
-              'badge badge-primary absolute top-2 left-2 size-7 rounded-full p-0 font-bold shadow-sm transition',
+              'absolute top-2 left-2 size-7 rounded-full p-0 font-bold shadow-sm transition',
               checked ? 'scale-100 opacity-100' : 'scale-50 opacity-0',
             )}
           >
             {order || ''}
-          </span>
+          </Badge>
         </figure>
-        <div className='card-body flex-row items-center gap-2 px-3 py-2'>
-          <input
-            type='checkbox'
-            className='checkbox checkbox-sm checkbox-primary'
+        <div className='flex flex-row items-center gap-2 px-3 py-2'>
+          <Checkbox
             aria-label={checked ? `取消選取 ${name}（第 ${order} 張）` : `選取 ${name}`}
             checked={checked}
             onClick={(e) => e.stopPropagation()}
-            onChange={() =>
+            onCheckedChange={() =>
               setState((S) => ({
                 ...S,
                 selected: S.selected.includes(key)

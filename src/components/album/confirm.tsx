@@ -1,9 +1,19 @@
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { buttonVariants } from '@/components/ui/button';
 import useRemove from '@/hooks/useRemove';
 import useRemoveMany from '@/hooks/useRemoveMany';
 import { Context } from '@/settings/constant';
 import { ActionType, AlertType } from '@/settings/type';
 import { memo, useContext, useEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
 import { IRespond } from '../../../setting';
 import { AlbumContext, dropTree, removeKey, TConfirm } from './config';
 
@@ -48,23 +58,21 @@ const AlbumConfirm = memo(() => {
   useEffect(() => onDone(removeRespond), [removeRespond]);
   useEffect(() => onDone(manyRespond), [manyRespond]);
 
-  if (!state.confirm) return null;
-  const { title, body, public_id } = state.confirm;
   const close = () => setState((S) => ({ ...S, confirm: null }));
+  const { title, body, public_id } = state.confirm || { title: '', body: '', public_id: [] };
 
-  // portal: inside the editor modal a transformed modal-box would trap position: fixed
-  return createPortal(
-    <dialog className='modal modal-open z-50' open>
-      <div className='modal-box'>
-        <h3 className='text-lg font-bold'>{title}</h3>
-        <p className='py-4'>{body}</p>
-        <div className='modal-action'>
-          <button type='button' className='btn btn-ghost' onClick={close}>
-            取消
-          </button>
-          <button
-            type='button'
-            className='btn btn-error'
+  // AlertDialog 會 portal 到 body，並蓋在編輯器的 Modal（Dialog）之上
+  return (
+    <AlertDialog open={!!state.confirm} onOpenChange={(open) => !open && close()}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{body}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>取消</AlertDialogCancel>
+          <AlertDialogAction
+            className={buttonVariants({ variant: 'destructive' })}
             onClick={() => {
               target.current = state.confirm;
               if (public_id.length === 1) remove({ public_id: public_id[0] });
@@ -72,12 +80,10 @@ const AlbumConfirm = memo(() => {
             }}
           >
             刪除
-          </button>
-        </div>
-      </div>
-      <div className='modal-backdrop' onClick={close} />
-    </dialog>,
-    document.body,
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 });
 export default AlbumConfirm;

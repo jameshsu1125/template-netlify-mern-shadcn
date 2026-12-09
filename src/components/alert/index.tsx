@@ -1,7 +1,7 @@
+import { Alert as AlertBox, AlertDescription } from '@/components/ui/alert';
 import { Context } from '@/settings/constant';
 import { ActionType, AlertType } from '@/settings/type';
 import { memo, useContext, useEffect, useMemo, useRef } from 'react';
-import { twMerge } from 'tailwind-merge';
 import { error, info, normal, success, warning } from './icon';
 
 const Alert = memo(() => {
@@ -35,11 +35,15 @@ const Alert = memo(() => {
   }, [body]);
 
   return (
-    <div className='fixed right-1 bottom-1 z-50'>
-      <div className={twMerge('alert', type)}>
+    // z-[60]：蓋在 Dialog（z-50）之上
+    <div
+      data-keep-modal
+      className='pointer-events-auto fixed right-1 bottom-1 z-[60] max-w-[calc(100vw-0.5rem)]'
+    >
+      <AlertBox variant={type} className='shadow-lg'>
         {icon}
-        <span>{body}</span>
-      </div>
+        <AlertDescription className='text-current'>{body}</AlertDescription>
+      </AlertBox>
     </div>
   );
 });

@@ -1,6 +1,14 @@
+import {
+  Breadcrumb as BreadcrumbRoot,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
 import { Context } from '@/settings/constant';
 import { ActionType } from '@/settings/type';
-import { memo, useContext } from 'react';
+import { Fragment, memo, useContext } from 'react';
 import { FaFolder } from 'react-icons/fa6';
 
 const Breadcrumb = memo(() => {
@@ -10,28 +18,37 @@ const Breadcrumb = memo(() => {
   const go = (target: string) => setContext({ type: ActionType.Album, state: { folder: target } });
 
   return (
-    <div className='breadcrumbs min-w-0 flex-1 text-sm'>
-      <ul>
-        <li>
-          <a onClick={() => go('*')}>
-            <FaFolder />
-            相簿
-          </a>
-        </li>
+    <BreadcrumbRoot className='min-w-0 flex-1'>
+      <BreadcrumbList className='flex-nowrap overflow-x-auto'>
+        <BreadcrumbItem>
+          <BreadcrumbLink asChild>
+            <button type='button' className='flex items-center gap-1.5' onClick={() => go('*')}>
+              <FaFolder />
+              相簿
+            </button>
+          </BreadcrumbLink>
+        </BreadcrumbItem>
         {parts.map((name, index) => {
           const path = parts.slice(0, index + 1).join('/');
           return (
-            <li key={path}>
-              {index === parts.length - 1 ? (
-                <span className='font-bold'>{name}</span>
-              ) : (
-                <a onClick={() => go(path)}>{name}</a>
-              )}
-            </li>
+            <Fragment key={path}>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                {index === parts.length - 1 ? (
+                  <BreadcrumbPage className='font-bold'>{name}</BreadcrumbPage>
+                ) : (
+                  <BreadcrumbLink asChild>
+                    <button type='button' onClick={() => go(path)}>
+                      {name}
+                    </button>
+                  </BreadcrumbLink>
+                )}
+              </BreadcrumbItem>
+            </Fragment>
           );
         })}
-      </ul>
-    </div>
+      </BreadcrumbList>
+    </BreadcrumbRoot>
   );
 });
 export default Breadcrumb;

@@ -52,10 +52,12 @@ const Demo = () => {
 | 按下底部按鈕 | 先呼叫 `onClose(按鈕文字)`，再關閉視窗 |
 | 點擊背景     | 只關閉視窗，**不會**呼叫 `onClose`     |
 | 點擊右上角 ✕ | 只關閉視窗，**不會**呼叫 `onClose`     |
+| 按 Esc       | 只關閉視窗，**不會**呼叫 `onClose`     |
 
 - 視窗最大寬度為 `max-w-7xl`（寬度 11/12），最大高度為 10/12 螢幕高度。
-- 層級 `z-40`，在 Alert（`z-50`）之下。
-- 使用 daisyUI 的 `modal modal-open`，打開時固定顯示，由全域狀態控制關閉。
+- 使用 shadcn 的 `Dialog`（Radix），portal 到 `document.body`，層級 `z-50`，在 Alert、LoadingProcess（`z-[60]`）之下。
+- 打開時 Radix 會把 `body` 設成 `pointer-events: none` 並鎖住焦點；portal 到 body 的浮動元件（例如相簿的上傳佇列）要加 `pointer-events-auto` 與 `data-keep-modal`，點它們才不會被當成「點外面」而關閉 Modal。
+- 在 Modal 裡再開的 `Dialog` / `AlertDialog`（相簿的確認框、新資料夾）會疊在上面，按 Esc 只關最上層。
 
 ## 實際使用範例
 

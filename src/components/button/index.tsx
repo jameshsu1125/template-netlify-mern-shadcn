@@ -1,3 +1,4 @@
+import { Button as UIButton } from '@/components/ui/button';
 import { IReactProps } from '@/settings/type';
 import { ReadyOnly } from '@/settings/type-unity';
 import { twMerge } from 'tailwind-merge';
@@ -7,11 +8,12 @@ type TRegularProps = ReadyOnly<{
   className?: string;
 }>;
 
+// 薄包裝：沿用舊 API（onClick 不帶 event），樣式來自 shadcn Button
 const Button = ({ children, className = '', onClick }: IReactProps & TRegularProps) => {
   return (
-    <button className={twMerge('btn', className)} onClick={onClick}>
+    <UIButton className={twMerge(className)} onClick={() => onClick?.()}>
       {children}
-    </button>
+    </UIButton>
   );
 };
 

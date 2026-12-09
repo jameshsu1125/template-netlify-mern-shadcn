@@ -42,19 +42,21 @@ const Demo = () => {
 
 ### 類型
 
-| 列舉                | 值（daisyUI class） | 圖示         |
-| :------------------ | :------------------ | :----------- |
-| `AlertType.Normal`  | `''`                | 藍色資訊圖示 |
-| `AlertType.Info`    | `'alert-info'`      | 資訊         |
-| `AlertType.Success` | `'alert-success'`   | 打勾         |
-| `AlertType.Warning` | `'alert-warning'`   | 警告三角形   |
-| `AlertType.Error`   | `'alert-error'`     | 叉叉         |
+| 列舉                | 值（shadcn `Alert` 的 variant） | 圖示         |
+| :------------------ | :------------------------------ | :----------- |
+| `AlertType.Normal`  | `'default'`                     | 藍色資訊圖示 |
+| `AlertType.Info`    | `'info'`                        | 資訊         |
+| `AlertType.Success` | `'success'`                     | 打勾         |
+| `AlertType.Warning` | `'warning'`                     | 警告三角形   |
+| `AlertType.Error`   | `'destructive'`                 | 叉叉         |
+
+`info`、`success`、`warning` 是本專案加在 `src/components/ui/alert.tsx` 的 variant（shadcn 原本只有 `default`、`destructive`），顏色來自 `tailwind.config.css` 的 `--info`、`--success`、`--warning`。
 
 ## 行為說明
 
 - **自動關閉**：每當 `body` 改變，元件會重設計時器，`time` 毫秒後把 `enabled` 設為 `false`。
 - **連續觸發**：訊息內容不同時會重新計時。如果連續送出**完全相同**的 `body`，計時器不會重設，第一次的倒數結束就會關閉。
-- **位置**：`fixed right-1 bottom-1 z-50`，固定在右下角，層級在 Modal（`z-40`）之上。
+- **位置**：`fixed right-1 bottom-1 z-[60]`，固定在右下角，層級在 Modal（shadcn `Dialog`，`z-50`）之上。外層有 `data-keep-modal`，Modal 開著時點它不會關掉 Modal。
 - **圖示**：存放在 `icon.tsx`，每種類型一個 SVG。
 
 ## 檔案

@@ -31,12 +31,13 @@ export enum TransitionType {
   Stop = 6,
 }
 
+// 值是 shadcn Alert 的 variant 名稱（src/components/ui/alert.tsx）
 export enum AlertType {
-  Normal = '',
-  Info = 'alert-info',
-  Success = 'alert-success',
-  Warning = 'alert-warning',
-  Error = 'alert-error',
+  Normal = 'default',
+  Info = 'info',
+  Success = 'success',
+  Warning = 'warning',
+  Error = 'destructive',
 }
 
 export enum UserType {

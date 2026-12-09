@@ -40,7 +40,7 @@ const Demo = () => {
 ## 行為說明
 
 - 元件本身**不會自己關閉**，是否顯示完全由父層控制（用條件渲染），所以 `onConfirm` 與 `onCancel` 內都要記得把它關掉。
-- 外觀是 daisyUI 的 `alert rounded-none`，會填滿父層寬度，左邊有一個資訊圖示。
+- 外觀是 shadcn `Alert`（`rounded-none`），會填滿父層寬度，左邊有一個資訊圖示；按鈕是 shadcn `Button`（Deny 為 `outline`）。
 - 按鈕文字固定為英文的 `Deny` 與 `Accept`，如需中文請直接修改 `index.tsx`。
 
 ## 實際使用範例

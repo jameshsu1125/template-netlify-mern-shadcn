@@ -1,6 +1,6 @@
 # tab：分頁標籤
 
-使用 daisyUI 的 `tabs` 與 radio 按鈕實作的分頁，不需要 JavaScript 狀態就能切換。由 `Tab` 容器與 `Tab.Panel` 面板組成。
+以 shadcn 的 `Tabs`（Radix）實作的分頁，沿用舊版 API。由 `Tab` 容器與 `Tab.Panel` 面板組成。
 
 ## 基本用法
 
@@ -27,7 +27,7 @@ const Demo = () => (
 | :--------- | :---------- | :------------------- |
 | `children` | `ReactNode` | 放入多個 `Tab.Panel` |
 
-渲染成 `<div role="tablist" class="tabs tabs-lifted">`。
+`Tab` 會讀取每個 `Tab.Panel` 的 props，產生 `TabsList`（分頁按鈕）與 `TabsContent`（面板）。
 
 ### `Tab.Panel`
 
@@ -35,26 +35,26 @@ const Demo = () => (
 | :--------------- | :---------- | :--: | :------ | :------------------------------------------------- |
 | `label`          | `string`    |  是  | —       | 分頁標籤文字（同時是無障礙的 `aria-label`）        |
 | `children`       | `ReactNode` |  否  | —       | 面板內容                                           |
-| `id`             | `string`    |  否  | —       | 加在 radio `<input>` 上的 id，可用來以程式切換分頁 |
+| `id`             | `string`    |  否  | —       | 加在分頁按鈕上的 id，可用來以程式切換分頁          |
 | `defaultChecked` | `boolean`   |  否  | `false` | 是否預設選取這個分頁                               |
 
 ## 行為說明
 
-- 每個 `Tab.Panel` 會渲染一個 `<input type="radio" name="tab" class="tab">` 加上一個 `tab-content` 面板，daisyUI 利用 radio 的選取狀態顯示對應面板。
-- 面板內容永遠會被渲染（只是以 CSS 隱藏），切換分頁不會讓內容卸載。
-- 至少要有一個 `Tab.Panel` 設定 `defaultChecked`，否則一開始所有分頁都不會顯示內容。
+- 面板內容永遠會被渲染（`forceMount` + 非作用中時 `hidden`），切換分頁不會讓內容卸載。
+- 預設選取第一個 `defaultChecked` 的分頁；都沒有設定時選第一個。
+- `label` 同時是分頁的 value，所以同一組 `Tab` 內的 `label` 不可重複。
 
 ## 以程式切換分頁
 
-因為切換靠 radio，只要對指定 `id` 的 input 觸發 `click()`：
+對指定 `id` 的分頁按鈕觸發 `click()`：
 
 ```tsx
-document.querySelector<HTMLInputElement>('#Manage')?.click();
+document.querySelector<HTMLButtonElement>('#Manage')?.click();
 ```
 
-`album/upload.tsx` 在上傳完成後就是用這個方式回到「Manage」分頁。
+（舊版 `album/upload.tsx` 用過這招；目前相簿已不使用 `Tab`。）
 
 ## 注意事項
 
-- 所有 `Tab.Panel` 的 radio 都使用同一個 `name='tab'`。**同一個畫面只能放一組 `Tab`**；如果兩組 `Tab` 同時存在，它們會互相影響選取狀態。這也代表在 Modal 內開啟相簿時，如果背景頁面同樣有 `Tab`，需要特別留意。
+- 每組 `Tab` 的狀態各自獨立，同一畫面可以放多組（舊版 radio `name='tab'` 共用的限制已不存在）。
 - `id` 在整個頁面必須唯一。

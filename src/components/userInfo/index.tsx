@@ -1,3 +1,4 @@
+import { Spinner } from '@/components/ui/spinner';
 import { Context } from '@/settings/constant';
 import { IReactProps, UserType } from '@/settings/type';
 import { useAuth0 } from '@auth0/auth0-react';
@@ -34,17 +35,17 @@ const UserInfo = memo(({ children }: IReactProps) => {
         <div className='flex flex-row items-center justify-center space-x-2 lg:w-full lg:flex-col lg:space-y-2'>
           <div className='relative h-8 w-8'>
             <div
-              className='bg-base-300 h-full w-full rounded-full bg-cover'
+              className='bg-muted h-full w-full rounded-full bg-cover'
               style={{ backgroundImage: `url(${user.picture})` }}
             />
           </div>
-          <div className='tooltip tooltip-bottom lg:tooltip-right text-xs' data-tip={user.type}>
+          <div className='text-xs' title={user.type}>
             <div className='w-full'>{icon}</div>
           </div>
         </div>
         <div className='flex w-full flex-col items-center justify-center'>
           {user.type === UserType.Admin && (
-            <div className='tooltip tooltip-bottom lg:tooltip-right text-2xl' data-tip='用戶列表'>
+            <div className='text-2xl' title='用戶列表'>
               <Link to={`/${SETTING.mongodb[0].collection}`}>
                 <PiUserListFill />
               </Link>
@@ -52,9 +53,9 @@ const UserInfo = memo(({ children }: IReactProps) => {
           )}
         </div>
         <div className='llll'></div>
-        <span className='loading loading-spinner loading-md'></span>
+        <Spinner className='size-6' />
         <div className='logout'>
-          <div className='tooltip tooltip-bottom lg:tooltip-right' data-tip='登出'>
+          <div title='登出'>
             <a className='cursor-pointer' onClick={() => logout()}>
               <FaPowerOff />
             </a>
