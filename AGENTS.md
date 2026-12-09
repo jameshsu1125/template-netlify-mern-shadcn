@@ -735,7 +735,7 @@ export const SETTING = {
 - 主題只有淺色／深色：深色 = `<html class="dark">`。前台由 `index.html` 注入 `VITE_DEFAULT_THEME`（`light` / `dark`）；後台由 `src/settings/theme.ts` 依 `lesca-local-storage` 的 `theme` 鍵切換（`UserPage` 載入時套用、`navBar` 按鈕切換）。
 - 層級：Radix 的 `Dialog` / `AlertDialog` / `Popover` / `DropdownMenu` 都是 `z-50`；`Alert`、`LoadingProcess`、相簿上傳佇列用 `z-[60]` 蓋在上面。
 - 新增 shadcn 元件：`npx shadcn@latest add <名稱>`。CLI 會被 `package.json` 的 `packageManager`（yarn）與根目錄的 `deno.lock` 誤導，執行前暫時移走兩者、完成後還原；加 `npm_config_legacy_peer_deps=true`（見 17 的 peer 衝突）；產生的檔案若寫成 `from "cn"`，改成 `@/lib/utils` 並 `npm uninstall cn --legacy-peer-deps`；最後 `npx prettier --write src/components/ui`。
-- 專案改過的 shadcn 檔：`ui/alert.tsx`（`info`/`success`/`warning` variant）、`ui/badge.tsx`（`success`、`destructive-soft` variant）、`ui/sidebar.tsx`（移除 `Ctrl/⌘ + B` 快捷鍵；`SidebarMenuSkeleton` 寬度改固定值，避開 `react-hooks/purity`；桌面門檻改為 1024px，`md:` 全改 `lg:`）、`hooks/use-mobile.ts`（改用 `useSyncExternalStore`，避開 `react-hooks/set-state-in-effect`；可傳門檻）。重新 `add` 這些元件會蓋掉修改，要先比對。
+- 專案改過的 shadcn 檔：`ui/alert.tsx`（`info`/`success`/`warning` variant）、`ui/badge.tsx`（`success`、`destructive-soft` variant；`size='sm'`，高 16px）、`ui/sidebar.tsx`（移除 `Ctrl/⌘ + B` 快捷鍵；`SidebarMenuSkeleton` 寬度改固定值，避開 `react-hooks/purity`；桌面門檻改為 1024px，`md:` 全改 `lg:`）、`hooks/use-mobile.ts`（改用 `useSyncExternalStore`，避開 `react-hooks/set-state-in-effect`；可傳門檻）。重新 `add` 這些元件會蓋掉修改，要先比對。
 - 只有 `loadingProcess` 與 `tiptab` 需要 `.less`（`mask-image`、編輯器內容樣式）；`pages/user/index.less` 處理頁面高度。Less 斷點在 `src/settings/config.less`：`@SM: 768px; @MD: 1024px; @LG: 1280px`。`vite.config.ts` 設定了 Less `math: 'always'` 與全域變數 `mainColor`。
 - 合併動態 class 用 `twMerge` 或 `cn()`。
 

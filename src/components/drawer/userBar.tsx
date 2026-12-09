@@ -38,7 +38,7 @@ const UserSummary = ({ user }: { user: TUserState }) => (
     <div className='grid flex-1 text-left text-sm leading-tight'>
       <div className='flex min-w-0 items-center gap-1.5'>
         <span className='truncate font-medium'>{user.name}</span>
-        <Badge variant={user.type === UserType.Admin ? 'default' : 'secondary'}>
+        <Badge size='sm' variant={user.type === UserType.Admin ? 'default' : 'secondary'}>
           {UserTypeName[user.type]}
         </Badge>
       </div>
