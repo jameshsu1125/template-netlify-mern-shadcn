@@ -45,5 +45,5 @@ const Page = () => (
 ## 注意事項
 
 - 需要在 `Context.Provider`、`BrowserRouter` 與 Auth0 Provider 內使用。
-- 檔案內有未完成的除錯殘留：一個空的 `<div className='llll'>` 與一個常駐的 `loading-spinner`。若要正式使用請先清除。
+- 檔案內有未完成的除錯殘留：一個空的 `<div className='llll'>` 與一個常駐的 `Spinner`。若要正式使用請先清除。
 - 版面在 `lg`（≥1024px）以上為左右排列，以下為上下排列。

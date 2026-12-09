@@ -1,3 +1,17 @@
+import { Badge } from '@/components/ui/badge';
+import { Button, buttonVariants } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Progress } from '@/components/ui/progress';
+import { Spinner } from '@/components/ui/spinner';
 import useUpload from '@/hooks/useUpload';
 import { CAPTURE_PROPERTY } from '@/settings/config';
 import { Context } from '@/settings/constant';
@@ -69,13 +83,27 @@ const FileButton = ({
   children,
   onFiles,
   inputRef,
+  variant = 'outline',
+  size = 'sm',
+  disabled = false,
 }: {
   className?: string;
   children: ReactNode;
   onFiles: (files: FileList) => void;
   inputRef?: React.RefObject<HTMLInputElement | null>;
+  variant?: 'default' | 'outline';
+  size?: 'sm' | 'default';
+  disabled?: boolean;
 }) => (
-  <label className={twMerge('btn btn-sm', className)}>
+  <label
+    aria-disabled={disabled}
+    className={twMerge(
+      buttonVariants({ variant, size }),
+      'cursor-pointer',
+      disabled ? 'pointer-events-none opacity-50' : '',
+      className,
+    )}
+  >
     {children}
     <input
       ref={inputRef}
@@ -96,7 +124,7 @@ export const UploadButton = memo(() => {
   const enqueue = useEnqueue();
   return (
     <FileButton
-      className='btn-primary'
+      variant='default'
       onFiles={(files) => enqueue(files, context[ActionType.Album].folder)}
     >
       <FaUpload />
@@ -118,51 +146,55 @@ export const NewFolderButton = memo(() => {
 
   return (
     <>
-      <button type='button' className='btn btn-sm' onClick={() => setOpen(true)}>
+      <Button variant='outline' size='sm' onClick={() => setOpen(true)}>
         <FaFolderPlus />
         新資料夾
-      </button>
-      {open &&
-        createPortal(
-          <dialog className='modal modal-open z-50' open>
-            <div className='modal-box'>
-              <h3 className='text-lg font-bold'>新資料夾</h3>
-              <fieldset className='fieldset'>
-                <legend className='fieldset-legend'>資料夾名稱</legend>
-                <input
-                  autoFocus
-                  className={twMerge('input w-full', error ? 'input-error' : '')}
-                  placeholder='例如 banner'
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-                <p className={twMerge('label', error ? 'text-error' : '')}>
-                  {error ||
-                    `建立在「${folder === '*' ? '相簿' : folder}」底下，建立時要同時選擇第一批圖片`}
-                </p>
-              </fieldset>
-              <div className='modal-action'>
-                <button type='button' className='btn btn-ghost' onClick={() => setOpen(false)}>
-                  取消
-                </button>
-                <FileButton
-                  inputRef={fileRef}
-                  className={twMerge('btn-md btn-primary', !value || error ? 'btn-disabled' : '')}
-                  onFiles={(files) => {
-                    enqueue(files, joinPath(folder, value));
-                    setState((S) => ({ ...S, tree: dropTree(S.tree, folder) }));
-                    setName('');
-                    setOpen(false);
-                  }}
-                >
-                  選擇圖片並建立
-                </FileButton>
-              </div>
-            </div>
-            <div className='modal-backdrop' onClick={() => setOpen(false)} />
-          </dialog>,
-          document.body,
-        )}
+      </Button>
+      {/* Dialog 會 portal 到 body；在編輯器的 Modal 裡會疊在它上面 */}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>新資料夾</DialogTitle>
+            <DialogDescription className='sr-only'>輸入資料夾名稱後選擇圖片</DialogDescription>
+          </DialogHeader>
+          <div className='grid gap-2'>
+            <Label htmlFor='album-new-folder'>資料夾名稱</Label>
+            <Input
+              id='album-new-folder'
+              autoFocus
+              aria-invalid={!!error}
+              placeholder='例如 banner'
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+            <p
+              className={twMerge('text-muted-foreground text-sm', error ? 'text-destructive' : '')}
+            >
+              {error ||
+                `建立在「${folder === '*' ? '相簿' : folder}」底下，建立時要同時選擇第一批圖片`}
+            </p>
+          </div>
+          <DialogFooter>
+            <Button variant='ghost' onClick={() => setOpen(false)}>
+              取消
+            </Button>
+            <FileButton
+              inputRef={fileRef}
+              variant='default'
+              size='default'
+              disabled={!value || !!error}
+              onFiles={(files) => {
+                enqueue(files, joinPath(folder, value));
+                setState((S) => ({ ...S, tree: dropTree(S.tree, folder) }));
+                setName('');
+                setOpen(false);
+              }}
+            >
+              選擇圖片並建立
+            </FileButton>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 });
@@ -198,11 +230,9 @@ export const DropZone = memo(({ children }: { children: ReactNode }) => {
     >
       {children}
       {over && (
-        <div className='card card-dash border-primary bg-base-100/90 text-primary pointer-events-none absolute inset-0 z-20'>
-          <div className='card-body items-center justify-center text-center'>
-            <FaUpload className='size-8' />
-            <p className='font-bold'>放開以上傳到「{folder === '*' ? '相簿' : folder}」</p>
-          </div>
+        <div className='border-primary bg-background/90 text-primary pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed text-center'>
+          <FaUpload className='size-8' />
+          <p className='font-bold'>放開以上傳到「{folder === '*' ? '相簿' : folder}」</p>
         </div>
       )}
     </div>
@@ -249,75 +279,71 @@ export const UploadQueue = memo(() => {
   const finished = queue.every((item) => item.status === 'done' || item.status === 'error');
   const doneCount = queue.filter((item) => item.status === 'done').length;
 
+  // portal 到 body；在編輯器的 Modal（Dialog）開啟時 body 會被設成 pointer-events: none，
+  // 所以這裡要 pointer-events-auto，並用 data-keep-modal 讓 Modal 不把點擊當成「點外面」而關閉
   return createPortal(
-    <div className='toast toast-end z-50'>
-      <div className='card card-border card-sm bg-base-100 w-80 shadow-lg'>
-        <div className='card-body gap-3'>
-          <div className='flex items-center gap-2'>
-            <h3 className='card-title flex-1 text-sm'>
-              {finished ? '上傳完成' : '上傳中'}
-              <span className='badge badge-sm badge-ghost'>
-                {doneCount}/{queue.length}
-              </span>
-            </h3>
-            {finished && (
-              <button
-                type='button'
-                className='btn btn-ghost btn-xs btn-square'
-                aria-label='關閉'
-                onClick={() => setState((S) => ({ ...S, queue: [] }))}
-              >
-                <FaXmark />
-              </button>
-            )}
-          </div>
-          <progress className='progress progress-primary' value={doneCount} max={queue.length} />
-          <ul className='list -mx-3 max-h-56 overflow-y-auto'>
-            {queue.map((item) => (
-              <li key={item.id} className='list-row items-center py-2'>
-                {item.base64 ? (
-                  <img src={item.base64} alt='' className='rounded-field size-8 object-cover' />
-                ) : (
-                  <div className='rounded-field bg-base-200 size-8' />
-                )}
-                <div className='min-w-0'>
-                  <div className='truncate text-sm' title={item.name}>
-                    {item.name}
-                  </div>
-                  {item.status === 'error' && (
-                    <div className='text-error truncate text-xs' title={item.msg}>
-                      {item.msg || '上傳失敗'}
-                    </div>
-                  )}
-                </div>
-                {item.status === 'waiting' && (
-                  <span className='badge badge-sm badge-ghost'>等待</span>
-                )}
-                {item.status === 'uploading' && (
-                  <span className='loading loading-spinner loading-sm' />
-                )}
-                {item.status === 'done' && (
-                  <span className='badge badge-sm badge-success badge-soft'>
-                    <FaCheck />
-                    完成
-                  </span>
-                )}
-                {item.status === 'error' &&
-                  (item.base64 ? (
-                    <button
-                      type='button'
-                      className='btn btn-xs'
-                      onClick={() => patch(item.id, { status: 'waiting', msg: undefined })}
-                    >
-                      重試
-                    </button>
-                  ) : (
-                    <span className='badge badge-sm badge-error badge-soft'>失敗</span>
-                  ))}
-              </li>
-            ))}
-          </ul>
+    <div data-keep-modal className='pointer-events-auto fixed right-4 bottom-4 z-[60]'>
+      <div className='bg-card text-card-foreground flex w-80 flex-col gap-3 rounded-lg border p-4 shadow-lg'>
+        <div className='flex items-center gap-2'>
+          <h3 className='flex flex-1 items-center gap-2 text-sm font-semibold'>
+            {finished ? '上傳完成' : '上傳中'}
+            <Badge variant='secondary'>
+              {doneCount}/{queue.length}
+            </Badge>
+          </h3>
+          {finished && (
+            <Button
+              variant='ghost'
+              size='icon-xs'
+              aria-label='關閉'
+              onClick={() => setState((S) => ({ ...S, queue: [] }))}
+            >
+              <FaXmark />
+            </Button>
+          )}
         </div>
+        <Progress value={(doneCount / queue.length) * 100} />
+        <ul className='-mx-1 flex max-h-56 flex-col divide-y overflow-y-auto'>
+          {queue.map((item) => (
+            <li key={item.id} className='flex items-center gap-3 px-1 py-2'>
+              {item.base64 ? (
+                <img src={item.base64} alt='' className='size-8 rounded-md object-cover' />
+              ) : (
+                <div className='bg-muted size-8 rounded-md' />
+              )}
+              <div className='min-w-0 flex-1'>
+                <div className='truncate text-sm' title={item.name}>
+                  {item.name}
+                </div>
+                {item.status === 'error' && (
+                  <div className='text-destructive truncate text-xs' title={item.msg}>
+                    {item.msg || '上傳失敗'}
+                  </div>
+                )}
+              </div>
+              {item.status === 'waiting' && <Badge variant='secondary'>等待</Badge>}
+              {item.status === 'uploading' && <Spinner />}
+              {item.status === 'done' && (
+                <Badge variant='success'>
+                  <FaCheck />
+                  完成
+                </Badge>
+              )}
+              {item.status === 'error' &&
+                (item.base64 ? (
+                  <Button
+                    variant='outline'
+                    size='xs'
+                    onClick={() => patch(item.id, { status: 'waiting', msg: undefined })}
+                  >
+                    重試
+                  </Button>
+                ) : (
+                  <Badge variant='destructive-soft'>失敗</Badge>
+                ))}
+            </li>
+          ))}
+        </ul>
       </div>
     </div>,
     document.body,

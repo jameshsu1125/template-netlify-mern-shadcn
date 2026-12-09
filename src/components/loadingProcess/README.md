@@ -58,8 +58,8 @@ const Demo = () => {
 
 ## 運作方式
 
-- 動畫用 CSS `mask-image` 實作：`index.less` 為每個樣式 class 指定對應的 SVG，元件再用 `bg-primary-content` 填色，所以圖示顏色會跟著 daisyUI 主題變化。
-- 遮罩以 `absolute`、`z-50` 蓋滿父層，背景是 `bg-base-300` 加上 50% 透明度。
+- 動畫用 CSS `mask-image` 實作：`index.less` 為每個樣式 class 指定對應的 SVG，元件再用 `bg-foreground` 填色，所以圖示顏色會跟著淺色／深色主題變化。
+- 遮罩以 `absolute`、`z-[60]` 蓋滿父層（在 Modal 的 `z-50` 之上），背景是 `bg-muted` 加上 50% 透明度。
 - 在登入流程中，`router.tsx` 也會直接把它當一般元件使用（等待 Auth0 回應時），此時沒有傳入設定，會使用全域狀態的預設樣式。
 
 ## 檔案

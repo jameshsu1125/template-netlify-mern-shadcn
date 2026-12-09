@@ -35,31 +35,31 @@ import Drawer from '@/components/drawer';
 │  管理(admin)  │                               │
 ├──────────────┤                               │
 │ UserBar      │                               │
-│  頭像/權限/登出 │                               │
+│  頭像/權限   │                               │
 └──────────────┴───────────────────────────────┘
 ```
 
-- 側邊欄固定寬度 `w-64`，由上而下是 `NavBar`、`MainBar`（可捲動）、`UserBar`。
-- 桌面（`lg` 以上，≥1024px）：側邊欄固定展開（`drawer lg:drawer-open`）。
-- 手機：內容區頂端顯示 `NavBarMobile`，按左上角按鈕才會滑出側邊欄。
-- 切換路由後，如果手機版抽屜是打開的，會自動收合。
+- 以 shadcn 的 `Sidebar` 實作（`SidebarProvider` + `Sidebar` + `SidebarInset`），側邊欄寬 16rem，由上而下是 `NavBar`（`SidebarHeader`）、`MainBar`（`SidebarContent`，可捲動）、`UserBar`（`SidebarFooter`）。
+- 桌面（`lg` 以上，≥1024px，與舊 daisyUI drawer 相同）：側邊欄固定展開。
+- 窄螢幕（<1024px，`useIsMobile(1024)`）：側邊欄改成 `Sheet`，內容區頂端顯示 `NavBarMobile`，按左上角按鈕才會滑出。
+- 切換路由後，如果手機版側邊欄是打開的，會自動收合（`setOpenMobile(false)`）。
 
 ## 子元件
 
 ### NavBar（`navBar.tsx`）
 
-側邊欄最上方（daisyUI `navbar`）：
+側邊欄最上方：
 
-| 區塊         | 說明                                                                                           |
-| :----------- | :--------------------------------------------------------------------------------------------- |
-| 左：標題     | 顯示 `VITE_TITLE`，點擊回到首頁                                                                |
-| 右：主題切換 | 太陽／月亮開關，在 `luxury` 主題與預設主題間切換，狀態用 `lesca-local-storage` 存在 `theme` 鍵 |
+| 區塊         | 說明                                                                                                                      |
+| :----------- | :------------------------------------------------------------------------------------------------------------------------ |
+| 左：標題     | 顯示 `VITE_TITLE`，點擊回到首頁                                                                                           |
+| 右：主題切換 | 太陽／月亮按鈕，在淺色與深色間切換（`<html class="dark">`），狀態用 `lesca-local-storage` 存在 `theme` 鍵，未設定時為深色 |
 
-`NavBarMobile` 是手機版的精簡列：開啟抽屜的按鈕加上標題。
+`NavBarMobile` 是手機版的精簡列：開啟側邊欄的按鈕（`useSidebar().toggleSidebar`）加上標題。
 
 ### MainBar（`mainBar.tsx`）
 
-側邊欄的主要選單（daisyUI `menu` + `menu-title`），目前所在頁面以 `menu-active` 標示：
+側邊欄的主要選單（`SidebarGroup` + `SidebarGroupLabel` + `SidebarMenuButton`），目前所在頁面以 `isActive` 標示：
 
 | 區塊 | 內容                                                                                                         |
 | :--- | :----------------------------------------------------------------------------------------------------------- |
@@ -71,7 +71,7 @@ import Drawer from '@/components/drawer';
 
 ### UserBar（`userBar.tsx`）
 
-側邊欄底部：daisyUI `avatar` 頭像、名稱、權限 `badge`（`admin` 為主色，其餘為 ghost），右側是登出按鈕（呼叫 Auth0 的 `logout()`）。
+側邊欄底部，版型比照 shadcn `dashboard-01` 範例的 `NavUser`：`SidebarMenuButton`（`size='lg'`）內有 `Avatar` 頭像、名稱、權限 `Badge`（`admin` 為 `default`，其餘為 `secondary`）、email，右側是 ⋮ 圖示。點擊後開 `DropdownMenu`（桌面往右、手機往下），標頭再顯示一次使用者資訊，下方是「登出」（呼叫 Auth0 的 `logout()`）。
 
 | 權限      | 顯示名稱 |
 | :-------- | :------- |
@@ -86,6 +86,6 @@ import Drawer from '@/components/drawer';
 
 ## 注意事項
 
-- 使用 daisyUI 的 `drawer` 元件，抽屜開關靠 id 為 `my-drawer-2` 的 checkbox，頁面中不要再出現同樣 id 的元素。
+- `SidebarProvider` 會寫入 `sidebar_state` cookie。shadcn 原本的 `Ctrl/⌘ + B` 快捷鍵已在 `ui/sidebar.tsx` 移除，因為它會和編輯器的粗體快捷鍵衝突，且桌面版收合後沒有按鈕可以打開。
 - 必須在 `BrowserRouter` 與 `Context.Provider` 內使用，並且需要 Auth0 Provider（`UserBar` 呼叫 `useAuth0`）。
-- 檔案中的主題色 `luxury` 是寫死的；若要換暗色主題，修改 `navBar.tsx` 的 `value='luxury'`。
+- 主題只有淺色／深色兩種，色彩變數在根目錄 `tailwind.config.css` 的 `:root` 與 `.dark`；切換邏輯在 `src/settings/theme.ts`。

@@ -71,7 +71,7 @@ index.html
    **不要改回導向 `/`**，那會讓使用者卡在沒有登出按鈕的前台，也看不到失敗原因。
 5. 全域狀態有 token 之後，才渲染 `DrawerPage`（側邊欄加上內容區）。
    這裡的 `token` 存的是 Auth0 access token，只當「已驗證」的旗標；實際送出的 header 由 `fetcher.ts` 每次請求前重新取得。
-6. `UserPage` 會把 `<html>` 的 `data-theme` 設為 `valentine`。
+6. `UserPage` 會依使用者在導覽列的選擇套用淺色／深色主題（`applyTheme(getStoredDark())`，未設定時為深色）。
 
 `DrawerPage` 內的路由：
 

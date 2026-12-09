@@ -1,6 +1,8 @@
 import { memo, useState } from 'react';
 import { FaFolderTree } from 'react-icons/fa6';
 import { twMerge } from 'tailwind-merge';
+import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import Breadcrumb from './breadcrumb';
 import { AlbumContext, AlbumState, TAlbumMode } from './config';
 import AlbumConfirm from './confirm';
@@ -21,27 +23,34 @@ const Album = memo(({ mode = 'manage' }: T) => {
   return (
     <AlbumContext.Provider value={value}>
       <div className={twMerge('flex w-full flex-col gap-3', picker ? '' : 'p-5')}>
-        <div className='navbar bg-base-200 rounded-box min-h-0 gap-2 px-3 py-2'>
-          <div className='navbar-start w-auto min-w-0 flex-1 gap-2'>
-            {/* narrow screens and the modal fold the tree into a dropdown */}
-            <details className={twMerge('dropdown', picker ? '' : 'lg:hidden')}>
-              <summary className='btn btn-sm btn-ghost btn-square' aria-label='資料夾'>
-                <FaFolderTree />
-              </summary>
-              <div className='dropdown-content bg-base-100 rounded-box z-30 max-h-80 w-64 overflow-y-auto shadow-sm'>
+        <div className='bg-muted flex items-center gap-2 rounded-lg px-3 py-2'>
+          <div className='flex w-auto min-w-0 flex-1 items-center gap-2'>
+            {/* narrow screens and the modal fold the tree into a popover */}
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant='ghost'
+                  size='icon-sm'
+                  className={picker ? '' : 'lg:hidden'}
+                  aria-label='資料夾'
+                >
+                  <FaFolderTree />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align='start' className='max-h-80 w-64 overflow-y-auto p-0'>
                 <Tree />
-              </div>
-            </details>
+              </PopoverContent>
+            </Popover>
             <Breadcrumb />
           </div>
-          <div className='navbar-end w-auto gap-2'>
+          <div className='flex w-auto items-center gap-2'>
             <NewFolderButton />
             <UploadButton />
           </div>
         </div>
         <div className='flex flex-col gap-3 lg:flex-row lg:items-start'>
           {!picker && (
-            <nav className='bg-base-200 rounded-box hidden w-60 shrink-0 lg:sticky lg:top-0 lg:block'>
+            <nav className='bg-muted hidden w-60 shrink-0 rounded-lg lg:sticky lg:top-0 lg:block'>
               <Tree />
             </nav>
           )}

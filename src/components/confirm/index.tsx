@@ -1,4 +1,6 @@
-import { memo, useEffect } from 'react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { memo } from 'react';
 
 type T = {
   body: string;
@@ -7,9 +9,8 @@ type T = {
 };
 
 const Confirm = memo(({ body, onConfirm, onCancel }: T) => {
-  useEffect(() => {}, []);
   return (
-    <div role='alert' className='alert rounded-none'>
+    <Alert className='flex items-center gap-3 rounded-none'>
       <svg
         xmlns='http://www.w3.org/2000/svg'
         fill='none'
@@ -23,16 +24,16 @@ const Confirm = memo(({ body, onConfirm, onCancel }: T) => {
           d='M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'
         ></path>
       </svg>
-      <span>{body}</span>
-      <div>
-        <button onClick={() => onCancel()} className='btn btn-sm'>
+      <AlertDescription className='flex-1 text-current'>{body}</AlertDescription>
+      <div className='flex gap-2'>
+        <Button variant='outline' size='sm' onClick={() => onCancel()}>
           Deny
-        </button>
-        <button onClick={() => onConfirm()} className='btn btn-primary btn-sm'>
+        </Button>
+        <Button size='sm' onClick={() => onConfirm()}>
           Accept
-        </button>
+        </Button>
       </div>
-    </div>
+    </Alert>
   );
 });
 export default Confirm;

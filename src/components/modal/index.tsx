@@ -1,3 +1,11 @@
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Context } from '@/settings/constant';
 import { ActionType } from '@/settings/type';
 import { memo, useContext } from 'react';
@@ -5,59 +13,42 @@ import { memo, useContext } from 'react';
 const Modal = memo(() => {
   const [context, setContext] = useContext(Context);
   const { title, body, label, onClose } = context[ActionType.Modal];
+  const labels = typeof label === 'string' ? [label] : label;
+
+  const close = () => setContext({ type: ActionType.Modal, state: { enabled: false } });
 
   return (
-    <dialog id='my_modal_4' className='modal modal-open fixed z-40'>
-      <div
-        className='modal-backdrop'
-        onClick={() => {
-          setContext({ type: ActionType.Modal, state: { enabled: false } });
+    // 點背景、右上角 ✕、按 Esc 只關閉，不呼叫 onClose（與舊版行為相同）
+    <Dialog open onOpenChange={(open) => !open && close()}>
+      <DialogContent
+        aria-describedby={undefined}
+        // 上傳佇列、Alert 等 portal 到 body 的浮動元件，點它們不算「點外面」
+        onInteractOutside={(e) => {
+          const target = e.target as HTMLElement | null;
+          if (target?.closest('[data-keep-modal]')) e.preventDefault();
         }}
-      />
-
-      <div className='modal-box max-h-10/12 w-11/12 max-w-7xl'>
-        <h3 className='text-lg font-bold'>{title}</h3>
-        <div className='py-4'>{body}</div>
-        <div className='modal-action'>
-          <form method='dialog'>
-            <button
+        className='flex max-h-10/12 w-11/12 max-w-7xl flex-col sm:max-w-7xl'
+      >
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        <div className='min-h-0 flex-1 overflow-y-auto py-4'>{body}</div>
+        <DialogFooter>
+          {labels.map((l) => (
+            <Button
+              key={l}
+              variant='outline'
               onClick={() => {
-                setContext({ type: ActionType.Modal, state: { enabled: false } });
+                onClose(l);
+                close();
               }}
-              className='btn btn-circle btn-ghost btn-sm absolute top-2 right-2'
             >
-              ✕
-            </button>
-            {typeof label === 'string' ? (
-              <button
-                onClick={() => {
-                  onClose(label);
-                  setContext({ type: ActionType.Modal, state: { enabled: false } });
-                }}
-                className='btn'
-              >
-                {label}
-              </button>
-            ) : (
-              label.map((l) => {
-                return (
-                  <button
-                    key={l}
-                    onClick={() => {
-                      onClose(l);
-                      setContext({ type: ActionType.Modal, state: { enabled: false } });
-                    }}
-                    className='btn mx-1'
-                  >
-                    {l}
-                  </button>
-                );
-              })
-            )}
-          </form>
-        </div>
-      </div>
-    </dialog>
+              {l}
+            </Button>
+          ))}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 });
 export default Modal;

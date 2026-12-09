@@ -1,3 +1,12 @@
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import useSelect from '@/hooks/useSelect';
 import { Context } from '@/settings/constant';
 import { UserType } from '@/settings/type';
@@ -26,44 +35,44 @@ const User = memo(() => {
   return (
     <div className='User flex w-full flex-col items-center justify-between p-5'>
       <div className='h-full w-full max-w-[625px] flex-1'>
-        <div className='overflow-x-auto overflow-y-scroll rounded-xl'>
-          <table className='table'>
-            <thead>
-              <tr>
-                <th>使用者</th>
-                <th>權限</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
+        <div className='overflow-y-scroll rounded-xl border'>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>使用者</TableHead>
+                <TableHead>權限</TableHead>
+                <TableHead></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {currentUsers?.map((data, i) => (
-                <tr key={i}>
-                  <td>
+                <TableRow key={i}>
+                  <TableCell>
                     <div className='flex items-center gap-3'>
                       <div>
                         <div className='font-bold'>{data.userName}</div>
-                        <div className='text-sm opacity-50'>{data.email}</div>
+                        <div className='text-muted-foreground text-sm'>{data.email}</div>
                       </div>
                     </div>
-                  </td>
-                  <td>{data.type}</td>
-                  <th>
+                  </TableCell>
+                  <TableCell>{data.type}</TableCell>
+                  <TableCell className='text-right'>
                     <Delete
                       data={data as Extract<TType, { type: string }> & { _id: string }}
                       update={update}
                     />
-                  </th>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-            <tfoot>
-              <tr>
-                <th>使用者</th>
-                <th>權限</th>
-                <th></th>
-              </tr>
-            </tfoot>
-          </table>
+            </TableBody>
+            <TableFooter>
+              <TableRow>
+                <TableHead>使用者</TableHead>
+                <TableHead>權限</TableHead>
+                <TableHead></TableHead>
+              </TableRow>
+            </TableFooter>
+          </Table>
         </div>
       </div>
       <Add update={update} />

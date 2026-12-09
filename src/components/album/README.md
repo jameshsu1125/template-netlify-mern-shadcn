@@ -87,9 +87,9 @@ import Album from '@/components/album';
 - 刪除識別值：勾選框用 `removeKey`（`pixels === 0` 用 `secure_url`，否則 `public_id`）；詳細面板用 `public_id`；資料夾用結尾 `/` 的 `public_id`。
 - BunnyCDN 回傳的寬高是 0，縮圖與面板在瀏覽器端量測。
 - Cloudinary 模式的 `remove` 用 `uploader.destroy`，刪不了資料夾，會顯示後端的失敗訊息。
-- 確認框與上傳佇列是 `z-50`，在全域 Modal（`z-40`）之上。
+- 確認框（`AlertDialog`）與新資料夾（`Dialog`）會疊在全域 Modal 之上；上傳佇列是 `z-[60]`。
 - 單張上傳上限 10MB（壓縮後的大小）。
-- 在編輯器 Modal（`picker`）內上傳時若關閉 Modal，相簿元件卸載，**佇列中尚未上傳的圖片會被放棄**；確認框、上傳佇列與新資料夾視窗用 `createPortal` 掛到 `document.body`，避免被 Modal 的 `modal-box` 裁切。
+- 在編輯器 Modal（`picker`）內上傳時若關閉 Modal，相簿元件卸載，**佇列中尚未上傳的圖片會被放棄**；確認框、新資料夾由 Radix portal 到 `document.body`；上傳佇列用 `createPortal` 掛到 `document.body`，並加上 `pointer-events-auto` 與 `data-keep-modal`，在 Modal 開著時仍可點擊、且點它不會關掉 Modal。
 - Cloudinary 模式的「刪除資料夾」不會真的刪除（後端只刪單一 asset），可能仍顯示成功訊息；這次的範圍不處理。
-- 介面全部使用 daisyUI 元件：`navbar`、`breadcrumbs`、`menu`（資料夾樹）、`card`（縮圖、詳細面板、上傳佇列）、`indicator` + `badge`（選取順序）、`checkbox`、`alert` + `avatar-group` + `join`（批次操作）、`list`、`modal`、`fieldset`、`toast`、`progress`、`dropdown`。
+- 介面使用 shadcn 元件：`Breadcrumb`、`Popover`（窄螢幕 / picker 的資料夾樹）、`Badge`（選取順序、佇列狀態）、`Checkbox`、`Avatar` + `ButtonGroup`（批次操作）、`DropdownMenu`（資料夾卡片選單）、`AlertDialog`（刪除確認）、`Dialog` + `Input` + `Label`（新資料夾）、`Progress`、`Spinner`、`Card`（空資料夾）；資料夾樹、縮圖卡、詳細面板、上傳佇列用 Tailwind 自行排版。
 - 為了避免點選時畫面跳動：詳細面板與批次操作列一開始就顯示（未選取時是空狀態、按鈕停用）；縮圖卡片一開始就有透明的 `ring-2`，選取時只換顏色；選取編號徽章以淡入淡出出現。

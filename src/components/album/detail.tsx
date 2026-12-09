@@ -1,3 +1,6 @@
+import { Button } from '@/components/ui/button';
+import { ButtonGroup } from '@/components/ui/button-group';
+import { Spinner } from '@/components/ui/spinner';
 import { Context } from '@/settings/constant';
 import { ActionType, AlertType } from '@/settings/type';
 import { useCopyToClipboard } from '@uidotdev/usehooks';
@@ -7,9 +10,11 @@ import { MdDeleteOutline } from 'react-icons/md';
 import { AlbumContext, fileName } from './config';
 import { useImageSize } from './item';
 
-const PANEL = 'card card-border card-sm bg-base-100 w-full shrink-0 lg:sticky lg:top-0 lg:w-72';
+const PANEL =
+  'bg-card text-card-foreground flex w-full shrink-0 flex-col overflow-hidden rounded-lg border lg:sticky lg:top-0 lg:w-72';
 // fixed height, so a tall or wide image never changes the panel size
-const FIGURE = 'bg-base-200 relative h-48';
+const FIGURE = 'bg-muted relative flex h-48 items-center justify-center';
+const BODY = 'flex flex-col gap-3 p-4';
 
 const Detail = memo(() => {
   const [, setContext] = useContext(Context);
@@ -22,15 +27,15 @@ const Detail = memo(() => {
     return (
       <aside className={PANEL}>
         <figure className={FIGURE}>
-          <FaRegImage className='text-base-content/25 size-12' />
+          <FaRegImage className='text-muted-foreground/40 size-12' />
         </figure>
-        <div className='card-body'>
-          <h3 className='card-title text-base-content/60 text-base'>圖片資訊</h3>
-          <p className='text-base-content/60 text-sm'>點一張縮圖，這裡會顯示尺寸、路徑與操作。</p>
-          <div className='card-actions flex-col items-stretch'>
-            <button type='button' className='btn' disabled>
+        <div className={BODY}>
+          <h3 className='text-muted-foreground text-base font-semibold'>圖片資訊</h3>
+          <p className='text-muted-foreground text-sm'>點一張縮圖，這裡會顯示尺寸、路徑與操作。</p>
+          <div className='flex flex-col items-stretch'>
+            <Button variant='secondary' disabled>
               {state.mode === 'picker' ? '插入' : '複製網址'}
-            </button>
+            </Button>
           </div>
         </div>
       </aside>
@@ -73,64 +78,59 @@ const Detail = memo(() => {
     <aside className={PANEL}>
       <figure className={FIGURE}>
         <img src={item.secure_url} alt={name} className='size-full object-contain' />
-        <button
-          type='button'
-          className='btn btn-circle btn-sm absolute top-2 right-2'
+        <Button
+          variant='secondary'
+          size='icon-sm'
+          className='absolute top-2 right-2 rounded-full'
           aria-label='關閉'
           onClick={() => setState((S) => ({ ...S, detail: null }))}
         >
           <FaXmark />
-        </button>
+        </Button>
       </figure>
-      <div className='card-body'>
-        <h3 className='card-title text-base break-all'>{name}</h3>
-        <ul className='list -mx-3'>
-          <li className='list-row py-2'>
-            <span className='text-base-content/60 text-xs'>尺寸</span>
+      <div className={BODY}>
+        <h3 className='text-base font-semibold break-all'>{name}</h3>
+        <ul className='divide-y'>
+          <li className='flex items-center gap-3 py-2'>
+            <span className='text-muted-foreground w-8 shrink-0 text-xs'>尺寸</span>
             <span className='text-sm'>
-              {size.width && size.height ? (
-                `${size.width} × ${size.height}`
-              ) : (
-                <span className='loading loading-dots loading-xs' />
-              )}
+              {size.width && size.height ? `${size.width} × ${size.height}` : <Spinner />}
             </span>
           </li>
-          <li className='list-row py-2'>
-            <span className='text-base-content/60 text-xs'>路徑</span>
+          <li className='flex items-center gap-3 py-2'>
+            <span className='text-muted-foreground w-8 shrink-0 text-xs'>路徑</span>
             <span className='text-sm break-all'>{path}</span>
           </li>
         </ul>
-        <div className='card-actions flex-col items-stretch'>
+        <div className='flex flex-col items-stretch gap-2'>
           {state.mode === 'picker' ? (
-            <button type='button' className='btn btn-primary' onClick={onInsert}>
+            <Button onClick={onInsert}>
               <FaPlus />
               插入
-            </button>
+            </Button>
           ) : (
-            <button type='button' className='btn btn-primary' onClick={onCopy}>
+            <Button onClick={onCopy}>
               <FaCopy />
               複製網址
-            </button>
+            </Button>
           )}
-          <div className='join w-full'>
-            <a
-              href={item.secure_url}
-              target='_blank'
-              rel='noreferrer'
-              className='btn btn-sm join-item flex-1'
-            >
-              <FaArrowUpRightFromSquare />
-              開新分頁
-            </a>
-            <button
-              type='button'
-              className='btn btn-sm btn-error btn-soft join-item flex-1'
+          <ButtonGroup className='w-full'>
+            <Button asChild variant='outline' size='sm' className='flex-1'>
+              <a href={item.secure_url} target='_blank' rel='noreferrer'>
+                <FaArrowUpRightFromSquare />
+                開新分頁
+              </a>
+            </Button>
+            <Button
+              variant='outline'
+              size='sm'
+              className='text-destructive hover:text-destructive flex-1'
               onClick={remove}
             >
               <MdDeleteOutline />
               刪除
-            </button>
-          </div>
+            </Button>
+          </ButtonGroup>
         </div>
       </div>
     </aside>

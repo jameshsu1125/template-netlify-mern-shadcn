@@ -20,7 +20,7 @@
 10. [後端 API（Netlify Functions）](#10-後端-apinetlify-functions)
 11. [資料表定義（`setting/`）](#11-資料表定義setting)
 12. [Mock（MSW）](#12-mockmsw)
-13. [樣式（Tailwind v4 + daisyUI + Less）](#13-樣式tailwind-v4--daisyui--less)
+13. [樣式（Tailwind v4 + shadcn/ui + Less）](#13-樣式tailwind-v4--shadcnui--less)
 14. [部署與腳本](#14-部署與腳本)
 15. [修改後必須同步更新的文件](#15-修改後必須同步更新的文件)
 16. [常見任務步驟](#16-常見任務步驟)
@@ -33,19 +33,19 @@
 
 Vite + React 19 + TypeScript 前端，搭配 Netlify Functions（Express + serverless-http）後端與 MongoDB（mongoose）的後台管理模板。Auth0 登入，Cloudinary 或 BunnyCDN 儲存圖片，Tiptap 富文字編輯。
 
-| 領域    | 技術                                                                                    |
-| :------ | :-------------------------------------------------------------------------------------- |
-| Bundler | Vite 8（`root` 是 `src/pages`，不是專案根目錄；`outDir` 為根目錄 `dist/`）              |
-| UI      | React 19、`react-router-dom` 7、`react-icons`、Tiptap 3                                 |
-| 語言    | TypeScript 5.9（`strict`、`noUnusedLocals`、`noUnusedParameters`）                      |
-| 樣式    | Tailwind CSS 4（`@tailwindcss/postcss`）+ daisyUI 5 + Less；`tailwind-merge` 合併 class |
-| 登入    | `@auth0/auth0-react`（前台不用）；後端以 `jose` 驗證 Auth0 access token                 |
-| API     | 前端 `lesca-fetcher`；後端 Express 5 + `serverless-http`，部署成單一 Netlify Function   |
-| 資料庫  | MongoDB + mongoose 9（model 由 `setting/index.ts` 自動產生）                            |
-| 圖片    | Cloudinary 或 BunnyCDN（`lesca-node-bunnycdn`），後端不轉檔                             |
-| Mock    | `msw` 3 + `@faker-js/faker`                                                             |
-| 其他    | `lesca-react-capture-button`（選圖壓縮）、`lesca-local-storage`                         |
-| 部署    | Netlify（`netlify-cli`）、`gh-pages`（只有靜態前端，沒有 API）                          |
+| 領域    | 技術                                                                                  |
+| :------ | :------------------------------------------------------------------------------------ |
+| Bundler | Vite 8（`root` 是 `src/pages`，不是專案根目錄；`outDir` 為根目錄 `dist/`）            |
+| UI      | React 19、`react-router-dom` 7、`react-icons`、Tiptap 3                               |
+| 語言    | TypeScript 5.9（`strict`、`noUnusedLocals`、`noUnusedParameters`）                    |
+| 樣式    | Tailwind CSS 4（`@tailwindcss/postcss`）+ shadcn/ui（Radix）+ Less；`cn()` 合併 class |
+| 登入    | `@auth0/auth0-react`（前台不用）；後端以 `jose` 驗證 Auth0 access token               |
+| API     | 前端 `lesca-fetcher`；後端 Express 5 + `serverless-http`，部署成單一 Netlify Function |
+| 資料庫  | MongoDB + mongoose 9（model 由 `setting/index.ts` 自動產生）                          |
+| 圖片    | Cloudinary 或 BunnyCDN（`lesca-node-bunnycdn`），後端不轉檔                           |
+| Mock    | `msw` 3 + `@faker-js/faker`                                                           |
+| 其他    | `lesca-react-capture-button`（選圖壓縮）、`lesca-local-storage`                       |
+| 部署    | Netlify（`netlify-cli`）、`gh-pages`（只有靜態前端，沒有 API）                        |
 
 模組為 ESM（`package.json` 的 `"type": "module"`）。`scripts/` 內的 `.js` 是 Node ESM，用 `import`，不用 `require`。路徑別名 `@/*` → `src/*`（`tsconfig.json`、`vite.config.ts`）。
 
@@ -55,18 +55,19 @@ Vite + React 19 + TypeScript 前端，搭配 Netlify Functions（Express + serve
 
 ### 2.1 命名
 
-| 對象                          | 規則                                                             | 範例                                    |
-| :---------------------------- | :--------------------------------------------------------------- | :-------------------------------------- |
-| 一般變數、函式、屬性          | camelCase                                                        | `currentTarget`、`getTodos`             |
-| React 元件、class             | PascalCase                                                       | `LoadingProcess`、`DrawerPage`          |
-| 全域變數、全域 state、Context | PascalCase                                                       | `Context`、`InitialState`、`AlbumState` |
-| 常數、環境變數                | SCREAMING_SNAKE_CASE                                             | `REST_PATH`、`VITE_TITLE`               |
-| interface                     | `I` 開頭                                                         | `IState`、`IAction`、`IReactProps`      |
-| type                          | `T` 開頭                                                         | `TContext`、`TModalState`               |
-| enum                          | PascalCase，名稱以 `Type` 結尾                                   | `ActionType`、`AlertType`               |
-| CSS class（自訂）             | kebab-case（`.button-group`）；其餘用 Tailwind / daisyUI utility |                                         |
-| 元件資料夾                    | camelCase 資料夾 + `index.tsx`                                   | `components/loadingProcess/index.tsx`   |
-| 非 `index` 的子檔案           | 小寫 / camelCase                                                 | `mainBar.tsx`、`tr.tsx`                 |
+| 對象                          | 規則                                                   | 範例                                    |
+| :---------------------------- | :----------------------------------------------------- | :-------------------------------------- |
+| 一般變數、函式、屬性          | camelCase                                              | `currentTarget`、`getTodos`             |
+| React 元件、class             | PascalCase                                             | `LoadingProcess`、`DrawerPage`          |
+| 全域變數、全域 state、Context | PascalCase                                             | `Context`、`InitialState`、`AlbumState` |
+| 常數、環境變數                | SCREAMING_SNAKE_CASE                                   | `REST_PATH`、`VITE_TITLE`               |
+| interface                     | `I` 開頭                                               | `IState`、`IAction`、`IReactProps`      |
+| type                          | `T` 開頭                                               | `TContext`、`TModalState`               |
+| enum                          | PascalCase，名稱以 `Type` 結尾                         | `ActionType`、`AlertType`               |
+| CSS class（自訂）             | kebab-case（`.button-group`）；其餘用 Tailwind utility |                                         |
+| shadcn 產生的檔案             | 例外：沿用 shadcn 的 kebab-case 檔名與寫法，不要改名   | `ui/dropdown-menu.tsx`、`use-mobile.ts` |
+| 元件資料夾                    | camelCase 資料夾 + `index.tsx`                         | `components/loadingProcess/index.tsx`   |
+| 非 `index` 的子檔案           | 小寫 / camelCase                                       | `mainBar.tsx`、`tr.tsx`                 |
 
 > 本專案的自訂 class 用 **kebab-case**（與姊妹專案 `template-vite-react` 的 PascalCase 根節點不同）。沿用本專案現況。
 
@@ -92,7 +93,9 @@ Vite + React 19 + TypeScript 前端，搭配 Netlify Functions（Express + serve
 - 元件用 `memo` 包裝並 `export default`（純展示、無內部狀態的簡單元件可不包）。
 - 全域狀態一律 `useContext(Context)`（`@/settings/constant`）；只屬於某個元件的狀態用該元件自己的 Context（例：`album/config.tsx` 的 `AlbumContext`），不要塞進全域 `IState`。
 - **資料請求一律走 `src/hooks/`**，元件內不要直接寫 `fetch` 或 `Fetcher`。
-- 合併動態 class 用 `twMerge`（`tailwind-merge`）。
+- 合併動態 class 用 `twMerge`（`tailwind-merge`），或 `@/lib/utils` 的 `cn()`（`clsx` + `twMerge`）。
+- **做任何 UI（新增或修改畫面、元件、樣式）都要遵守 shadcn skill**（`.claude/skills/shadcn/`，規則見 [13.1](#131-shadcn-skill必守)）。
+- **UI 元件優先用 shadcn**（`@/components/ui/*`）：按鈕、對話框、選單、表單等不要再手刻；缺的元件用 shadcn CLI 加（步驟見 [13](#13-樣式tailwind-v4--shadcnui--less)）。可以為專案需求改 `ui/` 內的檔案（例如 `alert.tsx` 多加的 variant），改動處要加註解。
 - 註解與介面文字沿用既有語言（程式註解多為英文，後台畫面中英文並存），不要為了統一而大範圍改寫。
 
 ### 2.5 檔案與文件同步
@@ -113,15 +116,15 @@ Vite + React 19 + TypeScript 前端，搭配 Netlify Functions（Express + serve
 
 ## 3. 指令
 
-| 指令              | 作用                                                                                                                                                                                                                |
-| :---------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm install`     | 安裝依賴（用 npm）                                                                                                                                                                                                  |
-| `npm run dev`     | `node scripts/dev.js`：先跑 `netlify dev --dir=dist`（`localhost:8888`），等出現 `Local dev server ready` 再跑 `vite --host`（`5173`，HTTPS，自動開瀏覽器），`/api` 代理到 `8888`                                   |
-| `npm run build`   | `tsc && vite build`，輸出到 `dist/`                                                                                                                                                                                 |
-| `npm run preview` | 預覽 `dist/`                                                                                                                                                                                                        |
+| 指令              | 作用                                                                                                                                                                                                                                                              |
+| :---------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm install`     | 安裝依賴（用 npm）                                                                                                                                                                                                                                                |
+| `npm run dev`     | `node scripts/dev.js`：先跑 `netlify dev --dir=dist`（`localhost:8888`），等出現 `Local dev server ready` 再跑 `vite --host`（`5173`，HTTPS，自動開瀏覽器），`/api` 代理到 `8888`                                                                                 |
+| `npm run build`   | `tsc && vite build`，輸出到 `dist/`                                                                                                                                                                                                                               |
+| `npm run preview` | 預覽 `dist/`                                                                                                                                                                                                                                                      |
 | `npm run lint`    | `eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0`（使用 `eslint.config.js` flat config；已關閉 `no-explicit-any`、`react-refresh/only-export-components`、`react-hooks/exhaustive-deps`；另啟用 `local/no-console`、`local/no-timers`） |
-| `npm run deploy`  | 互動式選單：`gh-pages` / `netlify-draft` / `netlify-prod`（**不會先 build**）                                                                                                                                       |
-| `npm run rm`      | 刪 `node_modules/`、`dist/`、`package-lock.json`（需使用者明確要求）                                                                                                                                                |
+| `npm run deploy`  | 互動式選單：`gh-pages` / `netlify-draft` / `netlify-prod`（**不會先 build**）                                                                                                                                                                                     |
+| `npm run rm`      | 刪 `node_modules/`、`dist/`、`package-lock.json`（需使用者明確要求）                                                                                                                                                                                              |
 
 - 需要全域安裝 `netlify-cli`，Node v18 以上。
 - 舊文件提過的 `npm run serve`、`npm run dev:serve` **不存在**，不要使用。
@@ -133,11 +136,14 @@ Vite + React 19 + TypeScript 前端，搭配 Netlify Functions（Express + serve
 ```text
 .
 ├── AGENTS.md                      # 本檔
+├── .claude/skills/shadcn/         # ★ shadcn 官方 agent skill（UI 規範，見 13.1）
+├── skills-lock.json               # skill 來源與版本（`npx skills` 管理）
 ├── README.md                      # 人類入口文件（環境變數、部署、已知限制）
 ├── netlify.toml                   # functions 設定、/api/* 轉發、CORS header、dev
 ├── .github/workflows/ci.yml       # CI：lint、build
 ├── eslint-rules/                  # 自訂 ESLint 規則（local plugin：no-console.js、no-timers.js）
-├── tailwind.config.css            # Tailwind v4 + daisyUI
+├── tailwind.config.css            # Tailwind v4 + shadcn 色彩變數（淺色 :root / 深色 .dark）
+├── components.json                # shadcn CLI 設定（ui → src/components/ui、utils → src/lib/utils）
 ├── postcss.config.mjs
 ├── vite.config.ts
 ├── tsconfig.json / tsconfig.node.json
@@ -158,8 +164,10 @@ Vite + React 19 + TypeScript 前端，搭配 Netlify Functions（Express + serve
     ├── components/                # 共用元件，一個元件一個資料夾，各有 README.md
     │   ├── album/ alert/ button/ confirm/ drawer/
     │   ├── loadingProcess/ modal/ tab/ tiptab/ userInfo/
+    │   ├── ui/                    # ★ shadcn 元件（CLI 產生，kebab-case 檔名）
     │   └── README.md              # 元件一覽表與撰寫規範
-    ├── hooks/                     # useConnect/Login/Select/Insert/Update/Delete/Upload/Search/Remove/RemoveMany
+    ├── hooks/                     # useConnect/Login/Select/Insert/Update/Delete/Upload/Search/Remove/RemoveMany；use-mobile.ts（shadcn）
+    ├── lib/utils.ts               # cn()（shadcn）
     ├── mocks/                     # browser.ts、handlers.ts、README.md
     ├── pages/                     # ★ Vite root
     │   ├── index.html             # 模板：<%= title %> 由 vite-plugin-html 注入
@@ -175,6 +183,7 @@ Vite + React 19 + TypeScript 前端，搭配 Netlify Functions（Express + serve
     │   ├── type-unity.ts          # 工具型別（Debug、Equal、ReadyOnly…）
     │   ├── config.ts              # REST_PATH、CAPTURE_PROPERTY
     │   ├── config.less            # 斷點變數 @SM/@MD/@LG
+    │   ├── theme.ts               # 淺色 / 深色切換（applyTheme、getStoredDark、setStoredDark）
     │   └── global.css             # 引入 tailwind.config.css
     └── vite-env.d.ts              # ImportMetaEnv 型別
 ```
@@ -235,7 +244,7 @@ Vite + React 19 + TypeScript 前端，搭配 Netlify Functions（Express + serve
 | `VITE_SUBSCRIPTION`        | og:description                                       |
 | `VITE_URL`                 | og:url；`gh-pages` 部署後開啟的網址                  |
 | `VITE_FACEBOOK_ID`         | `fb:app_id`                                          |
-| `VITE_DEFAULT_THEME`       | 預設 daisyUI 主題（注入 `index.html`）               |
+| `VITE_DEFAULT_THEME`       | 前台預設主題 `light` / `dark`（注入 `<html class>`） |
 | `VITE_404_CONTACT_ADDRESS` | 404 頁「Contact support」連結的 email                |
 | `VITE_MOCKING`             | `'true'` 時啟動 MSW                                  |
 | `VITE_API_PATH`            | 正式環境 API 位址；未設定退回 `./api`                |
@@ -381,7 +390,7 @@ export const Reducer = (state: IState, action: IAction): IState => {
 2. 顯示順序：`useAuth0().error` 有值 → `<LoginFailed />`；Auth0 `isLoading` → `<LoadingProcess />`；`user` 存在 → `<UserPage />`；否則 `<Login />`。
    **`error` 分支必留**：Auth0 拒絕請求時（audience 不存在、client 未被授權存取該 API）會帶 `?error=...` 導回 `/admin` 且 `user` 為 `undefined`，少了它會無限跳回登入頁。
 3. `UserPage`：
-   - 設 `<html data-theme>` 為 `valentine`。
+   - 依導覽列的淺色／深色偏好套用主題（`applyTheme(getStoredDark())`，未設定時深色）。
    - **先**以 `setTokenGetter(() => getAccessTokenSilently(), () => loginWithRedirect())` 註冊 token getter（effect 順序不可調換，否則第一個請求沒有 header）。
    - 拿到 Auth0 `user` 後呼叫 `useLogin` 的 `run()`（**不帶參數**）。
    - `res` 為 `true` 就取 access token 寫入 `setContext({ type: ActionType.User, state: { token, email, name, picture, type } })`。
@@ -445,7 +454,7 @@ export const Reducer = (state: IState, action: IAction): IState => {
 
 ### 8.1 `LoadingProcess`
 
-- 無 props；`absolute top-0 z-50` 全螢幕遮罩，`bg-base-300` 50% 透明。
+- 無 props；`absolute top-0 z-[60]` 全螢幕遮罩（在 Modal 的 `z-50` 之上），`bg-muted` 50% 透明，圖示以 `bg-foreground` 填色。
 - 開關：`setContext({ type: ActionType.LoadingProcess, state: { enabled: true } })`；`body` 設 `''` 則不顯示文字。
 - `LoadingProcessType`：`Ball='balls'`、`Bars`、`Bubbles`、`Cubes`、`Cylon`、`Spin`、`SpinningBubbles='spinningBubbles'`、`Spokes`。值同時是 `index.less` 的 class 名，與 `svg/loading-<name>.svg` 的 `mask-image` 對應。
 - 新增圖示：加 svg → `index.less` 加同名 class → enum 加成員。
@@ -453,16 +462,17 @@ export const Reducer = (state: IState, action: IAction): IState => {
 
 ### 8.2 `Alert`
 
-- 無 props；`fixed right-1 bottom-1 z-50`（在 Modal `z-40` 之上）。
-- 欄位：`enabled`、`type: AlertType`（`Normal=''`、`Info='alert-info'`、`Success`、`Warning`、`Error`，值是 daisyUI class）、`body: ReactNode`、`time`（毫秒，預設 5000）。
+- 無 props；`fixed right-1 bottom-1 z-[60]`（在 Modal 的 `z-50` 之上），帶 `data-keep-modal`。
+- 欄位：`enabled`、`type: AlertType`（`Normal='default'`、`Info='info'`、`Success='success'`、`Warning='warning'`、`Error='destructive'`，值是 shadcn `Alert` 的 variant；`info`/`success`/`warning` 是專案加在 `ui/alert.tsx` 的）、`body: ReactNode`、`time`（毫秒，預設 5000）。
 - 每當 `body` 改變就重設計時器，`time` 後把 `enabled` 設 `false`。**連續送出完全相同的 `body`，計時器不會重設**，第一次倒數結束就會關。
 - 後出現的取代先前的，不堆疊。圖示在 `alert/icon.tsx`。
 
 ### 8.3 `Modal`
 
-- 無 props；`modal modal-open` 固定顯示，最大寬 `max-w-7xl`（11/12）、最大高 10/12 螢幕。
+- 無 props；shadcn `Dialog`（Radix，portal 到 body，`z-50`），最大寬 `max-w-7xl`（11/12）、最大高 10/12 螢幕，內容區可捲動。
 - 欄位：`enabled`、`title`、`body: ReactNode`、`label: string | string[]`（字串一顆按鈕，陣列多顆，`key` 用文字本身，**不可重複**）、`onClose(label?)`、`storage`（保留欄位，元件不使用）。
-- 行為：按底部按鈕 → 先呼叫 `onClose(按鈕文字)` 再關閉；**點背景、右上角 ✕ 只關閉，不呼叫 `onClose`**。
+- 行為：按底部按鈕 → 先呼叫 `onClose(按鈕文字)` 再關閉；**點背景、右上角 ✕、按 Esc 只關閉，不呼叫 `onClose`**。
+- 開啟時 Radix 讓 `body` 變成 `pointer-events: none`。portal 到 body 的浮動元件要加 `pointer-events-auto` 與 `data-keep-modal`（Modal 的 `onInteractOutside` 會略過它們），否則點不到、或點了會關掉 Modal。Modal 內再開的 `Dialog` / `AlertDialog` 會疊在上面，Esc 只關最上層。
 - ⚠ **沒傳的欄位會沿用上一次的值**（淺層合併）。每次開啟都完整傳 `title`、`body`、`label`、`onClose`。
 
 ```tsx
@@ -482,33 +492,33 @@ setContext({
 
 ### 8.4 `Confirm`
 
-Props（皆必填）：`body: string`、`onConfirm()`、`onCancel()`。顯示「Deny / Accept」兩顆按鈕的橫列（daisyUI `alert rounded-none`，填滿父層寬度）。**元件不會自己關閉**，由父層條件渲染，所以兩個 callback 內都要記得關掉。按鈕文字固定英文。需要置中彈出式確認請改用 `Modal`。
+Props（皆必填）：`body: string`、`onConfirm()`、`onCancel()`。顯示「Deny / Accept」兩顆按鈕的橫列（shadcn `Alert` + `Button`，`rounded-none`，填滿父層寬度）。**目前沒有程式碼使用。****元件不會自己關閉**，由父層條件渲染，所以兩個 callback 內都要記得關掉。按鈕文字固定英文。需要置中彈出式確認請改用 `Modal`。
 
 ### 8.5 `Button`
 
-Props：`children`、`className`（`twMerge('btn', className)`，後者覆蓋）、`onClick: () => void`（**不會收到 event**）。沒有 `type`、`disabled`，在 `<form>` 內會變 submit；需要時自行擴充 Props 或用原生 `<button type='button'>`。
+shadcn `Button` 的薄包裝，保留舊 API。Props：`children`、`className`（後者覆蓋）、`onClick: () => void`（**不會收到 event**）。沒有 `type`、`disabled`，在 `<form>` 內會變 submit。**目前沒有程式碼使用**；新程式碼直接用 `@/components/ui/button`。
 
 ### 8.6 `Tab`
 
-`<Tab>` + `<Tab.Panel label id? defaultChecked?>`，用 daisyUI `tabs` + radio 實作。
+`<Tab>` + `<Tab.Panel label id? defaultChecked?>`，用 shadcn `Tabs`（Radix）實作，沿用舊 API。**目前沒有程式碼使用。**
 
-- ⚠ 所有 radio 的 `name` 固定為 `'tab'`，**同一畫面只能有一組 `Tab`**（在 Modal 內開相簿時，背景頁面若也有 `Tab` 會互相影響）。
-- 至少一個 `Tab.Panel` 要 `defaultChecked`。
-- 面板內容永遠渲染（CSS 隱藏），切換不卸載。
-- 程式切換分頁：`document.querySelector<HTMLInputElement>('#Manage')?.click()`（`album/upload.tsx` 用這招）。`id` 全頁唯一。
+- `Tab` 讀取各 `Tab.Panel` 的 props 產生 `TabsList` 與 `TabsContent`；`label` 同時是 value，同組內不可重複。
+- 預設選第一個 `defaultChecked`，都沒有時選第一個。每組狀態獨立，同畫面可放多組。
+- 面板內容永遠渲染（`forceMount` + `data-[state=inactive]:hidden`），切換不卸載。
+- 程式切換分頁：`document.querySelector<HTMLButtonElement>('#Manage')?.click()`（`id` 在分頁按鈕上，全頁唯一）。
 
 ### 8.7 `Drawer`
 
-後台外框：`Drawer` props 只有 `children`。使用 daisyUI `drawer lg:drawer-open`，開關靠 id 為 `my-drawer-2` 的 checkbox（頁面中不要再用同 id）。
+後台外框：`Drawer` props 只有 `children`。使用 shadcn `Sidebar`（`SidebarProvider` + `Sidebar` + `SidebarInset`）：`lg`（1024px）以上固定展開，以下變成 `Sheet`，換頁時自動關閉（`setOpenMobile(false)`）。`SidebarProvider` 會寫 `sidebar_state` cookie；shadcn 原本的 `Ctrl/⌘ + B` 快捷鍵已移除（會和編輯器粗體衝突）。
 
-- `navBar.tsx`：標題 `VITE_TITLE`、主題切換（`luxury` ↔ 預設，存 `lesca-local-storage` 的 `theme` 鍵；`luxury` 寫死在 `navBar.tsx`）；`NavBarMobile` 為手機版。
-- `mainBar.tsx`：`menu` + `menu-title` 三區：工具（`Album`、`Editor`）、資料（依 `SETTING.mongodb` 自動產生，**略過 index 0**，連結 `/<collection>`）、管理（僅 `admin` 看得到「使用者列表」→ `/user`）；以 `useLocation` 標示 `menu-active`。
-- `userBar.tsx`：頭像、名稱、權限 badge（`admin`管理員 / `inHouse`內部人員 / `user`使用者 / `guest`訪客）、登出（Auth0 `logout()`）。
-- 必須在 `BrowserRouter`、`Context.Provider`、Auth0 Provider 內使用。
+- `navBar.tsx`：標題 `VITE_TITLE`、淺色／深色切換（`src/settings/theme.ts`，存 `lesca-local-storage` 的 `theme` 鍵，`{ checked: true }` 為深色，未設定時深色）；`NavBarMobile` 為手機版（`useSidebar().toggleSidebar`）。
+- `mainBar.tsx`：`SidebarGroup` + `SidebarGroupLabel` 三區：工具（`Album`、`Editor`）、資料（依 `SETTING.mongodb` 自動產生，**略過 index 0**，連結 `/<collection>`）、管理（僅 `admin` 看得到「使用者列表」→ `/user`）；以 `useLocation` 設定 `SidebarMenuButton` 的 `isActive`。
+- `userBar.tsx`：比照 shadcn `dashboard-01` 的 `NavUser`。`SidebarMenuButton` 顯示 `Avatar`、名稱、權限 `Badge`（`admin`管理員 / `inHouse`內部人員 / `user`使用者 / `guest`訪客）、email；點擊開 `DropdownMenu`，內有「登出」（Auth0 `logout()`）。
+- 必須在 `BrowserRouter`、`Context.Provider`、Auth0 Provider 內使用。`Tooltip` 需要 `TooltipProvider`：`SidebarProvider` 內建一個，`AdminApp` 最外層也包了一個（給 portal 出去的 Modal 用）。
 
 ### 8.8 `Album`
 
-Props：`mode?: 'manage' | 'picker'`（預設 `manage`；`picker` 給編輯器 Modal 用，詳細面板主按鈕變「插入」，資料夾樹收進工具列的下拉按鈕）。
+Props：`mode?: 'manage' | 'picker'`（預設 `manage`；`picker` 給編輯器 Modal 用，詳細面板主按鈕變「插入」，資料夾樹收進工具列的 `Popover`）。
 
 版面：工具列（資料夾下拉〔窄螢幕 / picker〕、麵包屑、新資料夾、上傳）＋ 左側資料夾樹（`lg` 以上）＋ 中間縮圖格狀（拖放區）＋ 右側詳細面板（點圖才出現）。勾選縮圖後格狀上方浮出批次操作列；右下角是上傳佇列。
 
@@ -525,7 +535,7 @@ Props：`mode?: 'manage' | 'picker'`（預設 `manage`；`picker` 給編輯器 M
 - 資料夾路徑由前端組（`joinPath(parent, name)`），不讀回應的 `folder` 欄位（可能含 `BUNNY_FOLDER_NAME` 前綴）。
 - 上傳：「上傳」按鈕（可多選）或拖放到格狀 → 瀏覽器以 canvas 依 `CAPTURE_PROPERTY`（最大寬 500px、JPEG 品質 0.3）壓縮 → 進 `queue` → `useUpload({ silent: true })` 逐張上傳，失敗可重試 → 全部結束後 `reload + 1` 並清空樹快取。目標資料夾在加入佇列當下決定。
 - 「新資料夾」= 輸入名稱後選圖，上傳到 `目前/名稱`（儲存服務沒有空資料夾）。
-- 刪除：詳細面板、批次操作列、資料夾卡片選單 → `confirm.tsx` 的置中確認框 → `useRemove`（1 筆）或 `useRemoveMany`（多筆）→ Alert + 重查。
+- 刪除：詳細面板、批次操作列、資料夾卡片選單（`DropdownMenu`）→ `confirm.tsx` 的 `AlertDialog` → `useRemove`（1 筆）或 `useRemoveMany`（多筆）→ Alert + 重查。
 
 檔案：`index.tsx`（版面）、`config.tsx`（型別、初始值、`joinPath` / `parentPath` / `removeKey` / `dropTree` / `folderNames`）、`tree.tsx`、`breadcrumb.tsx`、`grid.tsx`、`item.tsx`（含 `useImageSize`）、`detail.tsx`、`confirm.tsx`、`uploader.tsx`（`UploadButton`、`NewFolderButton`、`DropZone`、`UploadQueue`）。
 
@@ -534,7 +544,7 @@ Props：`mode?: 'manage' | 'picker'`（預設 `manage`；`picker` 給編輯器 M
 - 傳給刪除 API 的識別值：勾選框 `pixels === 0` 用 `secure_url` 否則 `public_id`（`removeKey`）；詳細面板固定 `public_id`；資料夾用 `public_id`（結尾 `/`）。BunnyCDN 的 `search` 回傳完整儲存路徑當 `public_id`，後端用 `toBunnyPath` 驗證後直接打 Storage API。`upload` 回傳的 `public_id` 只是檔名，不可拿去刪。
 - **Cloudinary 模式不能刪資料夾**（後端 `remove` 用 `uploader.destroy`）；按了會顯示後端的失敗訊息。
 - 後端不轉檔：BunnyCDN 模式以 `jpeg` 上傳，Cloudinary 模式直接上傳前端送來的 Base64。
-- 確認框與上傳佇列是 `z-50`，蓋在全域 Modal（`z-40`）之上。
+- 確認框（`AlertDialog`）、新資料夾（`Dialog`）由 Radix portal 到 body，疊在全域 Modal 之上；上傳佇列用 `createPortal` 掛到 body，`z-[60]` + `pointer-events-auto` + `data-keep-modal`（見 8.3）。
 - 不再使用 `Tab`、`Confirm`、`lesca-react-capture-button`。
 
 ### 8.9 `Tiptab`
@@ -543,13 +553,14 @@ Props：`html: string`（與編輯器目前內容不同時會自動覆蓋）、`
 
 - 擴充：`StarterKit`、`TextStyle`、`Image`（`inline: true`、可縮放、固定長寬比）。新增功能：`index.tsx` 的 `extensions` 加擴充 + `menu.tsx` 加按鈕。
 - 插圖流程：工具列「新增圖片」→ 清空 `album.copiedText` → 開 Modal（`title: 'Album'`，`body: <Album mode='picker' />`）→ 詳細面板「插入」寫入 `album.copiedText` 並關 Modal → Modal 關閉時（標題為 `Album` 且 `enabled` 變 `false`）把 `copiedText` 當 `src` 插入游標處。
-- 需在 `Context.Provider` 內使用；編輯區 `prose`（`@tailwindcss/typography`）、`min-h-44`。
+- 需在 `Context.Provider` 與 `TooltipProvider` 內使用；編輯區 `prose dark:prose-invert`（`@tailwindcss/typography`，已在 `tailwind.config.css` 以 `@plugin` 載入）、`min-h-44`。
+- 工具列按鈕是 `menu.tsx` 內的 `Tool`（shadcn `Toggle` + `Tooltip`），作用中以 `pressed` 顯示。
 - 儲存的是 HTML；若用 `dangerouslySetInnerHTML` 顯示使用者輸入，請先淨化（XSS）。
 - `index.less` 引用 `var(--purple-light)`、`var(--black)`，`global.css` 沒定義，實際是瀏覽器預設色。
 
 ### 8.10 `UserInfo`
 
-使用者資訊側欄版型（`children`），**目前沒有任何頁面使用**，後台已改用 `drawer`。含除錯殘留（空 `<div className='llll'>`、常駐 `loading-spinner`）。刪除前先確認。
+使用者資訊側欄版型（`children`），**目前沒有任何頁面使用**，後台已改用 `drawer`。含除錯殘留（空 `<div className='llll'>`、常駐 `Spinner`；tooltip 已改成原生 `title`）。刪除前先確認。
 
 ### 8.11 新增元件
 
@@ -590,6 +601,8 @@ const [respond, run] = useXxx(); // readonly [state, fetch]
 | `useSearch`     | `useSearch.ts`     | `{ folder }`（`'*'` 根目錄）                        | `POST search`     | **載入時自動查一次**，`album.folder` 改變也會重查；例外時 `alert()`；選項 `{ auto, silent }`；`run` 回傳結果 |
 | `useRemove`     | `useRemove.ts`     | `{ public_id }`                                     | `POST remove`     | BunnyCDN 模式後端當作儲存路徑 / CDN 網址                                                                     |
 | `useRemoveMany` | `useRemoveMany.ts` | `{ public_ids: string[] }`                          | `POST removeMany` |                                                                                                              |
+
+> 非 API hook：`use-mobile.ts` 的 `useIsMobile(breakpoint = 768)`（寬度小於門檻回傳 `true`，`useSyncExternalStore` + `matchMedia`），由 shadcn 產生；`Sidebar` 傳 `1024`，`user/add.tsx` 用預設 768，不經過 `Context`。
 
 ### 9.3 新增 hook
 
@@ -715,13 +728,38 @@ export const SETTING = {
 - 目前 handlers 只有 `GET connect`（回傳 faker 假資料，欄位與真實 `{ res, msg }` **不同**，只是範例）與 `GET /api`（404 `Out Of Service`）。依賴 `respond.res` 的流程要自己補 handler。
 - 沒被 handler 比對到的請求會 passthrough。正式環境不要開啟。
 
-## 13. 樣式（Tailwind v4 + daisyUI + Less）
+## 13. 樣式（Tailwind v4 + shadcn/ui + Less）
 
-- `src/settings/global.css` 引入 `tailwind.config.css`（Tailwind 4 + daisyUI 5，啟用全部主題）；`src/pages/index.tsx` 已 import。
-- 絕大多數樣式用 Tailwind / daisyUI class 寫在 JSX（`btn`、`alert`、`modal`、`tabs`、`drawer`…）。**不要寫死 hex 色碼**，用 daisyUI 語意色（`bg-primary`、`text-base-content`、`bg-base-300`…），這樣才會跟著主題變。
-- 主題：`index.html` 注入 `VITE_DEFAULT_THEME`；`UserPage` 會把 `<html data-theme>` 設成 `valentine`；`navBar` 可切到 `luxury`（存 `localStorage` 的 `theme`）。
+- `src/settings/global.css` 引入 `tailwind.config.css`：Tailwind 4、`tw-animate-css`、`@tailwindcss/typography`，以及 shadcn 的色彩變數（`:root` 淺色、`.dark` 深色、`@theme inline` 對應成 Tailwind 色）。`src/pages/index.tsx` 已 import。**已移除 daisyUI**，不要再寫 `btn`、`card`、`modal`、`base-100` 之類的 daisyUI class。
+- UI 元件在 `src/components/ui/`（shadcn CLI 產生，`components.json` 設定）。**不要寫死 hex 色碼**，用 shadcn 語意色：`bg-background`、`text-foreground`、`bg-muted`、`text-muted-foreground`、`bg-card`、`bg-primary` / `text-primary-foreground`、`text-destructive`、`border`（預設邊框色）。專案另外加了 `success`、`warning`、`info`（含 `-foreground`）。
+- 主題只有淺色／深色：深色 = `<html class="dark">`。前台由 `index.html` 注入 `VITE_DEFAULT_THEME`（`light` / `dark`）；後台由 `src/settings/theme.ts` 依 `lesca-local-storage` 的 `theme` 鍵切換（`UserPage` 載入時套用、`navBar` 按鈕切換）。
+- 層級：Radix 的 `Dialog` / `AlertDialog` / `Popover` / `DropdownMenu` 都是 `z-50`；`Alert`、`LoadingProcess`、相簿上傳佇列用 `z-[60]` 蓋在上面。
+- 新增 shadcn 元件：`npx shadcn@latest add <名稱>`。CLI 會被 `package.json` 的 `packageManager`（yarn）與根目錄的 `deno.lock` 誤導，執行前暫時移走兩者、完成後還原；加 `npm_config_legacy_peer_deps=true`（見 17 的 peer 衝突）；產生的檔案若寫成 `from "cn"`，改成 `@/lib/utils` 並 `npm uninstall cn --legacy-peer-deps`；最後 `npx prettier --write src/components/ui`。
+- 專案改過的 shadcn 檔：`ui/alert.tsx`（`info`/`success`/`warning` variant）、`ui/badge.tsx`（`success`、`destructive-soft` variant；`size='sm'`，高 16px）、`ui/sidebar.tsx`（移除 `Ctrl/⌘ + B` 快捷鍵；`SidebarMenuSkeleton` 寬度改固定值，避開 `react-hooks/purity`；桌面門檻改為 1024px，`md:` 全改 `lg:`）、`hooks/use-mobile.ts`（改用 `useSyncExternalStore`，避開 `react-hooks/set-state-in-effect`；可傳門檻）。重新 `add` 這些元件會蓋掉修改，要先比對。
 - 只有 `loadingProcess` 與 `tiptab` 需要 `.less`（`mask-image`、編輯器內容樣式）；`pages/user/index.less` 處理頁面高度。Less 斷點在 `src/settings/config.less`：`@SM: 768px; @MD: 1024px; @LG: 1280px`。`vite.config.ts` 設定了 Less `math: 'always'` 與全域變數 `mainColor`。
-- 合併動態 class 用 `twMerge`。
+- 合併動態 class 用 `twMerge` 或 `cn()`。
+
+### 13.1 shadcn skill（必守）
+
+專案裝了 shadcn 官方的 agent skill（來源 `shadcn-ui/ui`，記錄在 `skills-lock.json`）。**之後所有 UI 工作都依它的規範設計與撰寫**：
+
+- 動手前先讀 `.claude/skills/shadcn/SKILL.md` 的 Critical Rules，再依需要讀 `rules/`（`styling.md`、`forms.md`、`composition.md`、`icons.md`、`base-vs-radix.md`）。本專案 `base` 是 `radix`，自訂 trigger 用 `asChild`。
+- 用元件前先 `npx shadcn@latest docs <元件>` 查文件；先查 `src/components/ui/` 是否已安裝，沒有才 `add`。
+- 重點規則：`className` 只管版面，不覆寫元件顏色與字型；用 `gap-*` 不用 `space-*`；寬高相同用 `size-*`；只用語意色，不寫 `dark:` 顏色覆寫；條件 class 用 `cn()`；表單用 `FieldGroup` + `Field`；2–7 個選項用 `ToggleGroup`；`Dialog` / `Sheet` 一定要有 Title；`Avatar` 要有 `AvatarFallback`；按鈕內圖示用 `data-icon`、不加尺寸 class；空狀態用 `Empty`、載入佔位用 `Skeleton`、分隔線用 `Separator`、狀態標籤用 `Badge`。
+
+skill 與本專案衝突時，**以本檔為準**：
+
+| skill 的說法                                                | 本專案的做法                                                                                                                        |
+| :---------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| 依 `packageManager` 選 runner（會選到 yarn）                | 一律 `npx shadcn@latest`；其他套件用 `npm install --legacy-peer-deps`。`add` 前照 13 的步驟暫時移走 `packageManager` 與 `deno.lock` |
+| 覆蓋元件要先 `--dry-run` / `--diff`，不可擅自 `--overwrite` | 同意；上面「專案改過的 shadcn 檔」一律手動合併                                                                                      |
+| overlay 元件不要手動加 `z-index`                            | Radix overlay 不加；`Alert`、`LoadingProcess`、相簿上傳佇列不是 overlay 元件，維持 `z-[60]`                                         |
+| Radix 專案的 toast 用 `sonner`                              | 全域通知沿用 `ActionType.Alert`（8.2）；要改用 `sonner` 先問使用者                                                                  |
+| 圖示依 `iconLibrary`（`lucide`）                            | 新寫的 UI 用 `lucide-react`；既有的 `react-icons` 不必為此改寫                                                                      |
+| 表單用 `Field` 系列                                         | `field` 元件尚未安裝，第一次需要時 `add field`                                                                                      |
+
+- skill 安裝前寫的既有程式碼不一定符合規範。**修改到的地方順手改成符合**，但沒被要求時不要大範圍重構。
+- 更新 skill：`npx skills update shadcn -p`（會改 `skills-lock.json`）。安裝時 skills.sh 的稽核曾標記風險（Socket：`gptMalware`；Snyk：MEDIUM），已人工檢查內容只有文件與一支只讀檔案的 `scripts/showcase-coverage.mjs`；**更新後要再看一次 diff** 才 commit。
 
 ## 14. 部署與腳本
 
@@ -746,6 +784,7 @@ export const SETTING = {
 
 | 你改了                                                  | 要同步更新                                                                                                                                                                            |
 | :------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/components/ui/`、`tailwind.config.css` 色彩變數    | 本檔第 13 章（改過的 shadcn 檔清單）、根目錄 README                                                                                                                                   |
 | 元件的 Props、行為、檔案                                | `src/components/<名稱>/README.md`；新增 / 刪除元件還要更新 `src/components/README.md` 一覽表與本檔 8.0                                                                                |
 | 新增或修改 hook                                         | `src/hooks/README.md`、本檔第 9 章                                                                                                                                                    |
 | `REST_PATH`、全域狀態欄位、列舉                         | `src/settings/README.md`、本檔第 6 章                                                                                                                                                 |
@@ -756,6 +795,7 @@ export const SETTING = {
 | 頁面、路由、權限                                        | `src/pages/README.md`、本檔第 7 章                                                                                                                                                    |
 | 環境變數                                                | 根目錄 `README.md` 環境變數表、對應的 `.env.defaults`（只放變數名稱與空值 / 範例值）、`vite-env.d.ts`（前端）、本檔第 5 章                                                            |
 | `npm run` 指令、腳本                                    | 根目錄 README「常用指令」、`scripts/README.md`、本檔第 3、14 章                                                                                                                       |
+| `.claude/skills/shadcn/`（更新 skill）                  | 檢查 diff；規則有變動就更新本檔 13.1 的衝突表                                                                                                                                         |
 | 專案規則、結構、陷阱                                    | 本檔                                                                                                                                                                                  |
 
 文件撰寫原則：繁體中文、給不熟悉專案的人讀；先寫「這是什麼、怎麼用」再寫細節；範例要能直接複製；只寫程式碼實際做到的事，不確定或沒驗證的行為要明說，不要編造。
@@ -808,7 +848,7 @@ export const SETTING = {
 5. **`Cloudinary` 的 `remove` / `removeMany`** 沒有檢查路徑是否在 `CLOUDINARY_BASE_FOLDER` 之內。
 6. **`models.ts` 不支援 `IType.Array` / `IType.Object`**（退回 `String`），且 `default` 為 `0` / `false` 會被忽略。
 7. **`mocks/handlers.ts` 的 `connect` handler** 回傳欄位與真實 API 不符。
-8. **`Tab` 的 radio `name` 固定**，同畫面只能一組。
+8. **已修正**：`Tab` 改用 shadcn `Tabs`，不再共用 radio `name`，同畫面可放多組。
 9. **`userInfo` 元件、`ActionType.Status`、`TransitionType` 沒有被使用**，刪除前先確認。
 10. **已修正**：BunnyCDN 刪除改為後端自行呼叫 Storage API（不再用套件的 `deleteFile`），並以 `toBunnyPath` 拒絕可能波及整個相簿的值；根目錄檔案、子資料夾檔案、資料夾皆已實測。
 11. **`tiptab/index.less`** 引用未定義的 CSS 變數。

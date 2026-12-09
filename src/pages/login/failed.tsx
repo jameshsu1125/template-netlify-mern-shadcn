@@ -1,3 +1,13 @@
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { useAuth0 } from '@auth0/auth0-react';
 import { memo } from 'react';
 
@@ -11,24 +21,23 @@ const LoginFailed = memo(({ msg }: { msg: string }) => {
 
   return (
     <div className='flex h-full w-full items-center justify-center p-4'>
-      <div className='card bg-base-300 w-full max-w-md shadow-xl'>
-        <div className='card-body'>
-          <h2 className='card-title'>無法進入後台</h2>
-          <p className='text-sm'>Auth0 登入成功，但後端拒絕了這個 access token。</p>
-          <div className='alert alert-error mt-2 text-sm break-all'>{msg}</div>
-          <div className='card-actions mt-2 justify-end'>
-            <button className='btn btn-ghost' onClick={() => logout()}>
-              登出
-            </button>
-            <button
-              className='btn bg-base-content text-base-100'
-              onClick={() => loginWithRedirect()}
-            >
-              重新登入
-            </button>
-          </div>
-        </div>
-      </div>
+      <Card className='w-full max-w-md shadow-xl'>
+        <CardHeader>
+          <CardTitle>無法進入後台</CardTitle>
+          <CardDescription>Auth0 登入成功，但後端拒絕了這個 access token。</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Alert variant='destructive'>
+            <AlertDescription className='break-all text-current'>{msg}</AlertDescription>
+          </Alert>
+        </CardContent>
+        <CardFooter className='justify-end gap-2'>
+          <Button variant='ghost' onClick={() => logout()}>
+            登出
+          </Button>
+          <Button onClick={() => loginWithRedirect()}>重新登入</Button>
+        </CardFooter>
+      </Card>
     </div>
   );
 });

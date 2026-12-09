@@ -1,8 +1,25 @@
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from '@/components/ui/sidebar';
 import { Context } from '@/settings/constant';
-import { UserType } from '@/settings/type';
+import { TUserState, UserType } from '@/settings/type';
 import { useAuth0 } from '@auth0/auth0-react';
+import { EllipsisVertical, LogOut } from 'lucide-react';
 import { memo, useContext } from 'react';
-import { FaPowerOff } from 'react-icons/fa';
 
 const UserTypeName = {
   [UserType.Admin]: '管理員',
@@ -11,37 +28,67 @@ const UserTypeName = {
   [UserType.Guest]: '訪客',
 };
 
+// 頭像 + 名稱 + 權限 + email，觸發按鈕與選單標頭共用
+const UserSummary = ({ user }: { user: TUserState }) => (
+  <>
+    <Avatar className='size-8 rounded-lg'>
+      <AvatarImage src={user.picture} alt={user.name} />
+      <AvatarFallback className='rounded-lg'>{user.name?.slice(0, 1)}</AvatarFallback>
+    </Avatar>
+    <div className='grid flex-1 text-left text-sm leading-tight'>
+      <div className='flex min-w-0 items-center gap-1.5'>
+        <span className='truncate font-medium'>{user.name}</span>
+        <Badge size='sm' variant={user.type === UserType.Admin ? 'default' : 'secondary'}>
+          {UserTypeName[user.type]}
+        </Badge>
+      </div>
+      <span className='text-muted-foreground truncate text-xs'>{user.email}</span>
+    </div>
+  </>
+);
+
+// 版型比照 shadcn dashboard-01 的 NavUser
 const UserBar = memo(() => {
   const [context] = useContext(Context);
   const { user } = context;
   const { logout } = useAuth0();
+  const { isMobile } = useSidebar();
 
   return (
-    <div className='border-base-300 flex w-full items-center gap-3 border-t p-3 select-none'>
-      <div className='avatar'>
-        <div className='ring-primary ring-offset-base-200 w-10 rounded-full ring-2 ring-offset-2'>
-          <img src={user.picture} alt={user.name} />
-        </div>
-      </div>
-      <div className='flex min-w-0 flex-1 flex-col items-start gap-1'>
-        <div className='w-full truncate text-sm font-bold'>{user.name}</div>
-        <div
-          className={`badge badge-sm ${user.type === UserType.Admin ? 'badge-primary' : 'badge-ghost'}`}
-        >
-          {UserTypeName[user.type]}
-        </div>
-      </div>
-      <div className='tooltip tooltip-left' data-tip='登出'>
-        <button
-          type='button'
-          aria-label='登出'
-          className='btn btn-ghost btn-sm btn-square'
-          onClick={() => logout()}
-        >
-          <FaPowerOff />
-        </button>
-      </div>
-    </div>
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <SidebarMenuButton
+              size='lg'
+              className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
+            >
+              <UserSummary user={user} />
+              <EllipsisVertical className='ml-auto' />
+            </SidebarMenuButton>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            className='w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg'
+            side={isMobile ? 'bottom' : 'right'}
+            align='end'
+            sideOffset={4}
+          >
+            <DropdownMenuLabel className='p-0 font-normal'>
+              <div className='flex items-center gap-2 px-1 py-1.5'>
+                <UserSummary user={user} />
+              </div>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem onSelect={() => logout()}>
+                <LogOut />
+                登出
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </SidebarMenuItem>
+    </SidebarMenu>
   );
 });
 export default UserBar;

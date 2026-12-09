@@ -1,3 +1,5 @@
+import { Toggle } from '@/components/ui/toggle';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Context } from '@/settings/constant';
 import { ActionType } from '@/settings/type';
 import { useEditorState, type Editor } from '@tiptap/react';
@@ -12,9 +14,41 @@ import { LuRedo2, LuUndo2 } from 'react-icons/lu';
 import { MdFormatListBulleted } from 'react-icons/md';
 import { TbClearFormatting } from 'react-icons/tb';
 import { VscClearAll } from 'react-icons/vsc';
-import { twMerge } from 'tailwind-merge';
 import Album from '../album';
 import './index.less';
+
+/** 工具列按鈕：active 時以 Toggle 的 pressed 樣式顯示（取代舊版 .is-active） */
+const Tool = ({
+  tip,
+  active = false,
+  disabled = false,
+  onClick,
+  children,
+}: {
+  tip: string;
+  active?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) => (
+  <Tooltip>
+    <TooltipTrigger asChild>
+      {/* span 讓 disabled 的按鈕也能顯示 tooltip */}
+      <span tabIndex={-1}>
+        <Toggle
+          aria-label={tip}
+          pressed={active}
+          disabled={disabled}
+          onPressedChange={() => onClick()}
+          className='data-[state=on]:bg-primary data-[state=on]:text-primary-foreground'
+        >
+          {children}
+        </Toggle>
+      </span>
+    </TooltipTrigger>
+    <TooltipContent>{tip}</TooltipContent>
+  </Tooltip>
+);
 
 const ModalTitle = 'Album';
 
@@ -82,158 +116,131 @@ const MenuBar = memo(({ editor }: { editor: Editor }) => {
   }, [editor, setContext]);
 
   return (
-    <div className='join btn-sm flex-wrap'>
-      <div className='tooltip' data-tip='粗體'>
-        <button
-          onClick={() => editor.chain().focus().toggleBold().run()}
-          disabled={!editorState.canBold}
-          className={twMerge('btn btn-soft', editorState.isBold ? 'is-active' : '')}
-        >
-          <FaBold />
-        </button>
-      </div>
-      <div className='tooltip' data-tip='斜體'>
-        <button
-          onClick={() => editor.chain().focus().toggleItalic().run()}
-          disabled={!editorState.canItalic}
-          className={twMerge('btn', editorState.isItalic ? 'is-active' : '')}
-        >
-          <FaItalic />
-        </button>
-      </div>
-      <div className='tooltip' data-tip='刪除線'>
-        <button
-          onClick={() => editor.chain().focus().toggleStrike().run()}
-          disabled={!editorState.canStrike}
-          className={twMerge('btn', editorState.isStrike ? 'is-active' : '')}
-        >
-          <FaStrikethrough />
-        </button>
-      </div>
-      <div className='tooltip' data-tip='程式碼'>
-        <button
-          onClick={() => editor.chain().focus().toggleCode().run()}
-          disabled={!editorState.canCode}
-          className={twMerge('btn', editorState.isCode ? 'is-active' : '')}
-        >
-          <FaCode />
-        </button>
-      </div>
-      <div className='tooltip' data-tip='清除標記'>
-        <button className='btn' onClick={() => editor.chain().focus().unsetAllMarks().run()}>
-          <TbClearFormatting />
-        </button>
-      </div>
-      <div className='tooltip' data-tip='清除節點'>
-        <button className='btn' onClick={() => editor.chain().focus().clearNodes().run()}>
-          <VscClearAll />
-        </button>
-      </div>
-      <div className='tooltip' data-tip='段落'>
-        <button
-          onClick={() => editor.chain().focus().setParagraph().run()}
-          className={twMerge('btn', editorState.isParagraph ? 'is-active' : '')}
-        >
-          <FaParagraph />
-        </button>
-      </div>
-      <div className='tooltip' data-tip='標題 1'>
-        <button
-          onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-          className={twMerge('btn', editorState.isHeading1 ? 'is-active' : '')}
-        >
-          <BsTypeH1 />
-        </button>
-      </div>
-      <div className='tooltip' data-tip='標題 2'>
-        <button
-          onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-          className={twMerge('btn', editorState.isHeading2 ? 'is-active' : '')}
-        >
-          <BsTypeH2 />
-        </button>
-      </div>
-      <div className='tooltip' data-tip='標題 3'>
-        <button
-          onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-          className={twMerge('btn', editorState.isHeading3 ? 'is-active' : '')}
-        >
-          <BsTypeH3 />
-        </button>
-      </div>
-      <div className='tooltip' data-tip='標題 4'>
-        <button
-          onClick={() => editor.chain().focus().toggleHeading({ level: 4 }).run()}
-          className={twMerge('btn', editorState.isHeading4 ? 'is-active' : '')}
-        >
-          <BsTypeH4 />
-        </button>
-      </div>
-      <div className='tooltip' data-tip='項目清單'>
-        <button
-          onClick={() => editor.chain().focus().toggleBulletList().run()}
-          className={twMerge('btn', editorState.isBulletList ? 'is-active' : '')}
-        >
-          <MdFormatListBulleted />
-        </button>
-      </div>
-      <div className='tooltip' data-tip='有序清單'>
-        <button
-          onClick={() => editor.chain().focus().toggleOrderedList().run()}
-          className={twMerge('btn', editorState.isOrderedList ? 'is-active' : '')}
-        >
-          <GoListOrdered />
-        </button>
-      </div>
-      <div className='tooltip' data-tip='程式區塊'>
-        <button
-          onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-          className={twMerge('btn', editorState.isCodeBlock ? 'is-active' : '')}
-        >
-          <BiCodeBlock />
-        </button>
-      </div>
-      <div className='tooltip' data-tip='引用區塊'>
-        <button
-          onClick={() => editor.chain().focus().toggleBlockquote().run()}
-          className={twMerge('btn', editorState.isBlockquote ? 'is-active' : '')}
-        >
-          <GrBlockQuote />
-        </button>
-      </div>
-      <div className='tooltip' data-tip='水平線'>
-        <button className='btn' onClick={() => editor.chain().focus().setHorizontalRule().run()}>
-          <GoHorizontalRule />
-        </button>
-      </div>
-      <div className='tooltip' data-tip='換行'>
-        <button className='btn' onClick={() => editor.chain().focus().setHardBreak().run()}>
-          <AiOutlineEnter />
-        </button>
-      </div>
-      <div className='tooltip' data-tip='新增圖片'>
-        <button className='btn' onClick={addImage}>
-          <FaImage />
-        </button>
-      </div>
-      <div className='tooltip' data-tip='復原'>
-        <button
-          className='btn'
-          onClick={() => editor.chain().focus().undo().run()}
-          disabled={!editorState.canUndo}
-        >
-          <LuUndo2 />
-        </button>
-      </div>
-      <div className='tooltip' data-tip='重做'>
-        <button
-          className='btn'
-          onClick={() => editor.chain().focus().redo().run()}
-          disabled={!editorState.canRedo}
-        >
-          <LuRedo2 />
-        </button>
-      </div>
+    <div className='bg-background flex flex-wrap gap-1 rounded-lg border p-1'>
+      <Tool
+        tip='粗體'
+        active={editorState.isBold}
+        disabled={!editorState.canBold}
+        onClick={() => editor.chain().focus().toggleBold().run()}
+      >
+        <FaBold />
+      </Tool>
+      <Tool
+        tip='斜體'
+        active={editorState.isItalic}
+        disabled={!editorState.canItalic}
+        onClick={() => editor.chain().focus().toggleItalic().run()}
+      >
+        <FaItalic />
+      </Tool>
+      <Tool
+        tip='刪除線'
+        active={editorState.isStrike}
+        disabled={!editorState.canStrike}
+        onClick={() => editor.chain().focus().toggleStrike().run()}
+      >
+        <FaStrikethrough />
+      </Tool>
+      <Tool
+        tip='程式碼'
+        active={editorState.isCode}
+        disabled={!editorState.canCode}
+        onClick={() => editor.chain().focus().toggleCode().run()}
+      >
+        <FaCode />
+      </Tool>
+      <Tool tip='清除標記' onClick={() => editor.chain().focus().unsetAllMarks().run()}>
+        <TbClearFormatting />
+      </Tool>
+      <Tool tip='清除節點' onClick={() => editor.chain().focus().clearNodes().run()}>
+        <VscClearAll />
+      </Tool>
+      <Tool
+        tip='段落'
+        active={editorState.isParagraph}
+        onClick={() => editor.chain().focus().setParagraph().run()}
+      >
+        <FaParagraph />
+      </Tool>
+      <Tool
+        tip='標題 1'
+        active={editorState.isHeading1}
+        onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
+      >
+        <BsTypeH1 />
+      </Tool>
+      <Tool
+        tip='標題 2'
+        active={editorState.isHeading2}
+        onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+      >
+        <BsTypeH2 />
+      </Tool>
+      <Tool
+        tip='標題 3'
+        active={editorState.isHeading3}
+        onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
+      >
+        <BsTypeH3 />
+      </Tool>
+      <Tool
+        tip='標題 4'
+        active={editorState.isHeading4}
+        onClick={() => editor.chain().focus().toggleHeading({ level: 4 }).run()}
+      >
+        <BsTypeH4 />
+      </Tool>
+      <Tool
+        tip='項目清單'
+        active={editorState.isBulletList}
+        onClick={() => editor.chain().focus().toggleBulletList().run()}
+      >
+        <MdFormatListBulleted />
+      </Tool>
+      <Tool
+        tip='有序清單'
+        active={editorState.isOrderedList}
+        onClick={() => editor.chain().focus().toggleOrderedList().run()}
+      >
+        <GoListOrdered />
+      </Tool>
+      <Tool
+        tip='程式區塊'
+        active={editorState.isCodeBlock}
+        onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+      >
+        <BiCodeBlock />
+      </Tool>
+      <Tool
+        tip='引用區塊'
+        active={editorState.isBlockquote}
+        onClick={() => editor.chain().focus().toggleBlockquote().run()}
+      >
+        <GrBlockQuote />
+      </Tool>
+      <Tool tip='水平線' onClick={() => editor.chain().focus().setHorizontalRule().run()}>
+        <GoHorizontalRule />
+      </Tool>
+      <Tool tip='換行' onClick={() => editor.chain().focus().setHardBreak().run()}>
+        <AiOutlineEnter />
+      </Tool>
+      <Tool tip='新增圖片' onClick={addImage}>
+        <FaImage />
+      </Tool>
+      <Tool
+        tip='復原'
+        disabled={!editorState.canUndo}
+        onClick={() => editor.chain().focus().undo().run()}
+      >
+        <LuUndo2 />
+      </Tool>
+      <Tool
+        tip='重做'
+        disabled={!editorState.canRedo}
+        onClick={() => editor.chain().focus().redo().run()}
+      >
+        <LuRedo2 />
+      </Tool>
     </div>
   );
 });

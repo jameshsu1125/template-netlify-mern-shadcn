@@ -4,6 +4,8 @@ import { ActionType } from '@/settings/type';
 import { memo, useContext } from 'react';
 import { FaChevronDown, FaChevronRight, FaFolder, FaFolderOpen } from 'react-icons/fa6';
 import { twMerge } from 'tailwind-merge';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { AlbumContext, folderNames, joinPath } from './config';
 
 const Node = memo(
@@ -25,12 +27,18 @@ const Node = memo(
     return (
       <li>
         <div
-          className={twMerge('flex gap-1.5 pl-1', current === path ? 'menu-active' : '')}
+          className={twMerge(
+            'hover:bg-accent hover:text-accent-foreground flex cursor-pointer items-center gap-1.5 rounded-md py-1 pr-2 pl-1 text-sm',
+            current === path
+              ? 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground'
+              : '',
+          )}
           onClick={() => setContext({ type: ActionType.Album, state: { folder: path } })}
         >
-          <button
-            type='button'
-            className='btn btn-ghost btn-xs btn-square'
+          <Button
+            variant='ghost'
+            size='icon-xs'
+            className='hover:bg-transparent hover:text-current'
             aria-label={isOpen ? '收合' : '展開'}
             onClick={(e) => {
               e.stopPropagation();
@@ -38,23 +46,19 @@ const Node = memo(
             }}
           >
             {isOpen ? <FaChevronDown /> : <FaChevronRight />}
-          </button>
+          </Button>
           {current === path ? <FaFolderOpen /> : <FaFolder />}
           <span className='truncate'>{name}</span>
         </div>
         {isOpen && (
-          <ul>
+          <ul className='border-border ml-3.5 border-l pl-1.5'>
             {!children && (
-              <li className='menu-disabled'>
-                <span>
-                  <span className='loading loading-dots loading-xs' />
-                </span>
+              <li className='text-muted-foreground px-2 py-1'>
+                <Spinner className='size-3' />
               </li>
             )}
             {children?.length === 0 && (
-              <li className='menu-disabled'>
-                <span className='text-xs'>沒有子資料夾</span>
-              </li>
+              <li className='text-muted-foreground px-2 py-1 text-xs'>沒有子資料夾</li>
             )}
             {children?.map((child) => (
               <Node key={child} path={joinPath(path, child)} name={child} onExpand={onExpand} />
@@ -78,8 +82,8 @@ const Tree = memo(() => {
   };
 
   return (
-    <ul className='menu menu-sm w-full'>
-      <li className='menu-title'>資料夾</li>
+    <ul className='flex w-full flex-col gap-0.5 p-2'>
+      <li className='text-muted-foreground px-2 py-1.5 text-xs font-medium'>資料夾</li>
       <Node path='*' name='相簿' onExpand={onExpand} />
     </ul>
   );

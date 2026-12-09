@@ -6,6 +6,11 @@ import { MdDeleteOutline } from 'react-icons/md';
 import { FaRegImages } from 'react-icons/fa6';
 import { AlbumContext, fileName, folderNames, removeKey } from './config';
 import Item from './item';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { ButtonGroup } from '@/components/ui/button-group';
+import { Card, CardContent } from '@/components/ui/card';
 
 const MAX_AVATAR = 5;
 
@@ -45,45 +50,46 @@ const Grid = memo(() => {
 
   return (
     <div className='flex min-w-0 flex-1 flex-col gap-3'>
-      <div role='status' className='alert alert-soft sticky top-0 z-10 shadow-sm'>
-        <div className='avatar-group -space-x-4'>
+      <div
+        role='status'
+        className='bg-card sticky top-0 z-10 flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3 text-sm shadow-sm'
+      >
+        <div className='flex -space-x-3'>
           {count === 0 && (
-            <div className='avatar avatar-placeholder'>
-              <div className='bg-base-300 text-base-content/40 w-9'>
+            <Avatar className='ring-card size-9 ring-2'>
+              <AvatarFallback className='text-muted-foreground'>
                 <FaRegImages />
-              </div>
-            </div>
+              </AvatarFallback>
+            </Avatar>
           )}
           {picked.slice(0, MAX_AVATAR).map((item) => (
-            <div key={removeKey(item)} className='avatar'>
-              <div className='w-9'>
-                <img src={item.secure_url} alt={fileName(item)} />
-              </div>
-            </div>
+            <Avatar key={removeKey(item)} className='ring-card size-9 ring-2'>
+              <AvatarImage src={item.secure_url} alt={fileName(item)} className='object-cover' />
+            </Avatar>
           ))}
           {state.selected.length > MAX_AVATAR && (
-            <div className='avatar avatar-placeholder'>
-              <div className='bg-neutral text-neutral-content w-9'>
-                <span className='text-xs'>+{state.selected.length - MAX_AVATAR}</span>
-              </div>
-            </div>
+            <Avatar className='ring-card size-9 ring-2'>
+              <AvatarFallback className='bg-foreground text-background text-xs'>
+                +{state.selected.length - MAX_AVATAR}
+              </AvatarFallback>
+            </Avatar>
           )}
         </div>
-        <span className={count ? '' : 'text-base-content/60'}>
+        <span className={count ? 'flex-1' : 'text-muted-foreground flex-1'}>
           {count ? `已選 ${count} 張` : '勾選縮圖下方的方塊，可以一次選取多張'}
         </span>
-        <div className='join'>
-          <button
-            type='button'
-            className='btn btn-sm join-item'
+        <ButtonGroup>
+          <Button
+            variant='outline'
+            size='sm'
             disabled={!count}
             onClick={() => setState((S) => ({ ...S, selected: [] }))}
           >
             取消選取
-          </button>
-          <button
-            type='button'
-            className='btn btn-sm btn-error join-item'
+          </Button>
+          <Button
+            variant='destructive'
+            size='sm'
             disabled={!count}
             onClick={() =>
               setState((S) => ({
@@ -98,22 +104,22 @@ const Grid = memo(() => {
           >
             <MdDeleteOutline />
             刪除
-          </button>
-        </div>
+          </Button>
+        </ButtonGroup>
       </div>
       {respond && !respond.res && (
-        <div role='alert' className='alert alert-error alert-soft'>
-          {respond.msg || '讀取失敗'}
-        </div>
+        <Alert variant='destructive'>
+          <AlertDescription className='text-current'>{respond.msg || '讀取失敗'}</AlertDescription>
+        </Alert>
       )}
       {respond?.res && data.length === 0 && (
-        <div className='card card-dash bg-base-100'>
-          <div className='card-body items-center py-12 text-center'>
-            <FaRegImages className='text-base-content/30 size-10' />
-            <h3 className='card-title text-base'>這個資料夾是空的</h3>
-            <p className='text-base-content/60 text-sm'>把圖片拖到這裡，或按右上角的「上傳」</p>
-          </div>
-        </div>
+        <Card className='border-dashed shadow-none'>
+          <CardContent className='flex flex-col items-center gap-2 py-12 text-center'>
+            <FaRegImages className='text-muted-foreground/60 size-10' />
+            <h3 className='text-base font-semibold'>這個資料夾是空的</h3>
+            <p className='text-muted-foreground text-sm'>把圖片拖到這裡，或按右上角的「上傳」</p>
+          </CardContent>
+        </Card>
       )}
       <div className='grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]'>
         {data.map((item) => (

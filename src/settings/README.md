@@ -12,7 +12,8 @@
 | `config.ts`     | API 路徑名稱 `REST_PATH`、圖片擷取設定 `CAPTURE_PROPERTY`                                                                     |
 | `fetcher.ts`    | `post` / `get` 包裝層。每次請求前用 Auth0 的 `getAccessTokenSilently()` 更新 `Authorization` header，hooks 一律透過它呼叫 API |
 | `config.less`   | Less 斷點變數 `@SM`（768px）、`@MD`（1024px）、`@LG`（1280px），給 `.less` 檔 `@import`                                       |
-| `global.css`    | 全域樣式，並載入 `tailwind.config.css`（Tailwind 與 daisyUI）                                                                 |
+| `global.css`    | 全域樣式，並載入 `tailwind.config.css`（Tailwind 與 shadcn 色彩變數）                                                         |
+| `theme.ts`      | 淺色／深色主題切換（`applyTheme`、`getStoredDark`、`setStoredDark`）                                                          |
 
 ## 全域狀態
 
@@ -70,7 +71,7 @@ const Demo = () => {
 | :------------------- | :------------------------------------------------------------------------------------------ | :---------------------------------------- |
 | `ActionType`         | `LoadingProcess`、`Status`、`Alert`、`Modal`、`User`、`Album`                               | 全域狀態的分區名稱                        |
 | `LoadingProcessType` | `Ball`(`'balls'`)、`Bars`、`Bubbles`、`Cubes`、`Cylon`、`Spin`、`SpinningBubbles`、`Spokes` | Loading 動畫樣式，值同時是 CSS class 名稱 |
-| `AlertType`          | `Normal`(`''`)、`Info`、`Success`、`Warning`、`Error`                                       | 提示類型，值是 daisyUI 的 `alert-*` class |
+| `AlertType`          | `Normal`(`'default'`)、`Info`、`Success`、`Warning`、`Error`(`'destructive'`)               | 提示類型，值是 shadcn `Alert` 的 variant  |
 | `UserType`           | `Admin`(`'admin'`)、`InHouse`(`'inHouse'`)、`User`(`'user'`)、`Guest`(`'guest'`)            | 使用者權限                                |
 | `TransitionType`     | `Unset`、`FadeIn`、`FadeOut`、`DidFadeIn`、`DidFadeOut`、`Loop`、`Stop`                     | 轉場動畫狀態，目前沒有元件使用            |
 
@@ -124,6 +125,7 @@ const Demo = () => {
 
 ## 樣式
 
-- `global.css` 會載入 `tailwind.config.css`，裡面啟用 Tailwind 4 與 daisyUI 的全部主題。
+- `global.css` 會載入 `tailwind.config.css`，裡面是 Tailwind 4 與 shadcn 的淺色（`:root`）／深色（`.dark`）色彩變數。
+- `theme.ts`：淺色／深色切換。`applyTheme(dark)` 切換 `<html>` 的 `dark` class；`getStoredDark()` / `setStoredDark()` 讀寫 `lesca-local-storage` 的 `theme` 鍵（`{ checked: true }` 為深色，未設定時預設深色）。
 - `config.less` 提供斷點變數 `@SM`、`@MD`、`@LG`，在 `.less` 檔以 `@import url('.../config.less')` 引用，`src/pages/user/index.less` 是範例。
 - vite 設定了 Less 全域變數 `mainColor`。

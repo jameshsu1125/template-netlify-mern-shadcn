@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import useDelete from '@/hooks/useDelete';
 import { memo, useEffect } from 'react';
 import { RiDeleteBin6Line } from 'react-icons/ri';
@@ -14,15 +15,16 @@ const Delete = memo(({ data, update }: TProps) => {
     if (respond?.res) update((S) => S + 1);
   }, [respond]);
   return (
-    <button
-      className='btn btn-ghost btn-sm'
+    <Button
+      variant='ghost'
+      size='sm'
       onClick={() => {
         deleteUser({ collection: SETTING.mongodb[0].collection, data: { _id: data._id } });
       }}
     >
       <RiDeleteBin6Line />
       delete
-    </button>
+    </Button>
   );
 });
 export default Delete;
