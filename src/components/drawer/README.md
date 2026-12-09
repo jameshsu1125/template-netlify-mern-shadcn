@@ -35,7 +35,7 @@ import Drawer from '@/components/drawer';
 │  管理(admin)  │                               │
 ├──────────────┤                               │
 │ UserBar      │                               │
-│  頭像/權限/登出 │                               │
+│  頭像/權限   │                               │
 └──────────────┴───────────────────────────────┘
 ```
 
@@ -50,9 +50,9 @@ import Drawer from '@/components/drawer';
 
 側邊欄最上方：
 
-| 區塊         | 說明                                                                                           |
-| :----------- | :--------------------------------------------------------------------------------------------- |
-| 左：標題     | 顯示 `VITE_TITLE`，點擊回到首頁                                                                |
+| 區塊         | 說明                                                                                                                      |
+| :----------- | :------------------------------------------------------------------------------------------------------------------------ |
+| 左：標題     | 顯示 `VITE_TITLE`，點擊回到首頁                                                                                           |
 | 右：主題切換 | 太陽／月亮按鈕，在淺色與深色間切換（`<html class="dark">`），狀態用 `lesca-local-storage` 存在 `theme` 鍵，未設定時為深色 |
 
 `NavBarMobile` 是手機版的精簡列：開啟側邊欄的按鈕（`useSidebar().toggleSidebar`）加上標題。
@@ -71,7 +71,7 @@ import Drawer from '@/components/drawer';
 
 ### UserBar（`userBar.tsx`）
 
-側邊欄底部：`Avatar` 頭像、名稱、權限 `Badge`（`admin` 為 `default`，其餘為 `secondary`），右側是登出按鈕（`Tooltip` 提示，呼叫 Auth0 的 `logout()`）。
+側邊欄底部，版型比照 shadcn `dashboard-01` 範例的 `NavUser`：`SidebarMenuButton`（`size='lg'`）內有 `Avatar` 頭像、名稱、權限 `Badge`（`admin` 為 `default`，其餘為 `secondary`）、email，右側是 ⋮ 圖示。點擊後開 `DropdownMenu`（桌面往右、手機往下），標頭再顯示一次使用者資訊，下方是「登出」（呼叫 Auth0 的 `logout()`）。
 
 | 權限      | 顯示名稱 |
 | :-------- | :------- |

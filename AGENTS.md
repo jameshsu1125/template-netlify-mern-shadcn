@@ -513,7 +513,7 @@ shadcn `Button` 的薄包裝，保留舊 API。Props：`children`、`className`�
 
 - `navBar.tsx`：標題 `VITE_TITLE`、淺色／深色切換（`src/settings/theme.ts`，存 `lesca-local-storage` 的 `theme` 鍵，`{ checked: true }` 為深色，未設定時深色）；`NavBarMobile` 為手機版（`useSidebar().toggleSidebar`）。
 - `mainBar.tsx`：`SidebarGroup` + `SidebarGroupLabel` 三區：工具（`Album`、`Editor`）、資料（依 `SETTING.mongodb` 自動產生，**略過 index 0**，連結 `/<collection>`）、管理（僅 `admin` 看得到「使用者列表」→ `/user`）；以 `useLocation` 設定 `SidebarMenuButton` 的 `isActive`。
-- `userBar.tsx`：`Avatar`、名稱、權限 `Badge`（`admin`管理員 / `inHouse`內部人員 / `user`使用者 / `guest`訪客）、登出（Auth0 `logout()`）。
+- `userBar.tsx`：比照 shadcn `dashboard-01` 的 `NavUser`。`SidebarMenuButton` 顯示 `Avatar`、名稱、權限 `Badge`（`admin`管理員 / `inHouse`內部人員 / `user`使用者 / `guest`訪客）、email；點擊開 `DropdownMenu`，內有「登出」（Auth0 `logout()`）。
 - 必須在 `BrowserRouter`、`Context.Provider`、Auth0 Provider 內使用。`Tooltip` 需要 `TooltipProvider`：`SidebarProvider` 內建一個，`AdminApp` 最外層也包了一個（給 portal 出去的 Modal 用）。
 
 ### 8.8 `Album`

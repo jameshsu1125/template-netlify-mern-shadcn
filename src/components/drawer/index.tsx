@@ -41,7 +41,7 @@ const Drawer = memo(({ children }: IReactProps) => {
         <SidebarContent>
           <MainBar />
         </SidebarContent>
-        <SidebarFooter className='p-0'>
+        <SidebarFooter>
           <UserBar />
         </SidebarFooter>
       </Sidebar>

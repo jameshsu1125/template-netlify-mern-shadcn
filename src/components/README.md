@@ -45,7 +45,7 @@ setContext({
 Drawer（後台版面）
  ├─ NavBar / NavBarMobile ── 主題切換、使用者列表連結
  ├─ MainBar ──────────────── 工具與 collection 連結
- ├─ UserBar ──────────────── 使用者頭像、登出
+ ├─ UserBar ──────────────── 使用者頭像、權限、email、登出選單
  └─ 內容區
      ├─ Album 頁 ─────────── album 元件
      └─ Editor 頁 ────────── tiptab 元件
