@@ -46,7 +46,7 @@ const Drawer = memo(({ children }: IReactProps) => {
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className='min-w-0'>
-        <div className='w-full md:hidden'>
+        <div className='w-full lg:hidden'>
           <NavBarMobile />
         </div>
         <div className='min-h-full w-full p-5'>{children}</div>

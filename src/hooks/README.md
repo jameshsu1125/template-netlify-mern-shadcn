@@ -67,7 +67,7 @@ type TUploadResult = {
 | [`useRemove`](#useremove)         | `useRemove.ts`     | 刪除單一圖片或資料夾 | `POST /api/remove`     |
 | [`useRemoveMany`](#useremovemany) | `useRemoveMany.ts` | 刪除多張圖片         | `POST /api/removeMany` |
 
-另外有一個非 API 的 hook：`use-mobile.ts` 的 `useIsMobile()`，視窗寬度小於 768px 時回傳 `true`（以 `useSyncExternalStore` 訂閱 `matchMedia`）。它由 shadcn 產生、給 `Sidebar` 用，`user/add.tsx` 也用它切換表單排列方向；檔名沿用 shadcn 的 kebab-case。
+另外有一個非 API 的 hook：`use-mobile.ts` 的 `useIsMobile(breakpoint = 768)`，視窗寬度小於門檻時回傳 `true`（以 `useSyncExternalStore` 訂閱 `matchMedia`）。它由 shadcn 產生；`Sidebar` 傳 `1024`（≥1024px 固定展開），`user/add.tsx` 用預設 768 切換表單排列方向；檔名沿用 shadcn 的 kebab-case。
 
 資料庫類（connect、login、select、insert、update、delete）的後端說明見 [netlify/functions/README.md](../../netlify/functions/README.md)。
 

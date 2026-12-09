@@ -40,8 +40,8 @@ import Drawer from '@/components/drawer';
 ```
 
 - 以 shadcn 的 `Sidebar` 實作（`SidebarProvider` + `Sidebar` + `SidebarInset`），側邊欄寬 16rem，由上而下是 `NavBar`（`SidebarHeader`）、`MainBar`（`SidebarContent`，可捲動）、`UserBar`（`SidebarFooter`）。
-- 桌面（`md` 以上，≥768px）：側邊欄固定展開。
-- 手機（<768px，`useIsMobile`）：側邊欄改成 `Sheet`，內容區頂端顯示 `NavBarMobile`，按左上角按鈕才會滑出。
+- 桌面（`lg` 以上，≥1024px，與舊 daisyUI drawer 相同）：側邊欄固定展開。
+- 窄螢幕（<1024px，`useIsMobile(1024)`）：側邊欄改成 `Sheet`，內容區頂端顯示 `NavBarMobile`，按左上角按鈕才會滑出。
 - 切換路由後，如果手機版側邊欄是打開的，會自動收合（`setOpenMobile(false)`）。
 
 ## 子元件

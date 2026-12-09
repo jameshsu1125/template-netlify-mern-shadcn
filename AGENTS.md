@@ -509,7 +509,7 @@ shadcn `Button` 的薄包裝，保留舊 API。Props：`children`、`className`�
 
 ### 8.7 `Drawer`
 
-後台外框：`Drawer` props 只有 `children`。使用 shadcn `Sidebar`（`SidebarProvider` + `Sidebar` + `SidebarInset`）：`md`（768px）以上固定展開，以下變成 `Sheet`，換頁時自動關閉（`setOpenMobile(false)`）。`SidebarProvider` 會寫 `sidebar_state` cookie；shadcn 原本的 `Ctrl/⌘ + B` 快捷鍵已移除（會和編輯器粗體衝突）。
+後台外框：`Drawer` props 只有 `children`。使用 shadcn `Sidebar`（`SidebarProvider` + `Sidebar` + `SidebarInset`）：`lg`（1024px）以上固定展開，以下變成 `Sheet`，換頁時自動關閉（`setOpenMobile(false)`）。`SidebarProvider` 會寫 `sidebar_state` cookie；shadcn 原本的 `Ctrl/⌘ + B` 快捷鍵已移除（會和編輯器粗體衝突）。
 
 - `navBar.tsx`：標題 `VITE_TITLE`、淺色／深色切換（`src/settings/theme.ts`，存 `lesca-local-storage` 的 `theme` 鍵，`{ checked: true }` 為深色，未設定時深色）；`NavBarMobile` 為手機版（`useSidebar().toggleSidebar`）。
 - `mainBar.tsx`：`SidebarGroup` + `SidebarGroupLabel` 三區：工具（`Album`、`Editor`）、資料（依 `SETTING.mongodb` 自動產生，**略過 index 0**，連結 `/<collection>`）、管理（僅 `admin` 看得到「使用者列表」→ `/user`）；以 `useLocation` 設定 `SidebarMenuButton` 的 `isActive`。
@@ -602,7 +602,7 @@ const [respond, run] = useXxx(); // readonly [state, fetch]
 | `useRemove`     | `useRemove.ts`     | `{ public_id }`                                     | `POST remove`     | BunnyCDN 模式後端當作儲存路徑 / CDN 網址                                                                     |
 | `useRemoveMany` | `useRemoveMany.ts` | `{ public_ids: string[] }`                          | `POST removeMany` |                                                                                                              |
 
-> 非 API hook：`use-mobile.ts` 的 `useIsMobile()`（<768px 回傳 `true`，`useSyncExternalStore` + `matchMedia`），由 shadcn 產生、給 `Sidebar` 與 `user/add.tsx` 用，不經過 `Context`。
+> 非 API hook：`use-mobile.ts` 的 `useIsMobile(breakpoint = 768)`（寬度小於門檻回傳 `true`，`useSyncExternalStore` + `matchMedia`），由 shadcn 產生；`Sidebar` 傳 `1024`，`user/add.tsx` 用預設 768，不經過 `Context`。
 
 ### 9.3 新增 hook
 
@@ -735,7 +735,7 @@ export const SETTING = {
 - 主題只有淺色／深色：深色 = `<html class="dark">`。前台由 `index.html` 注入 `VITE_DEFAULT_THEME`（`light` / `dark`）；後台由 `src/settings/theme.ts` 依 `lesca-local-storage` 的 `theme` 鍵切換（`UserPage` 載入時套用、`navBar` 按鈕切換）。
 - 層級：Radix 的 `Dialog` / `AlertDialog` / `Popover` / `DropdownMenu` 都是 `z-50`；`Alert`、`LoadingProcess`、相簿上傳佇列用 `z-[60]` 蓋在上面。
 - 新增 shadcn 元件：`npx shadcn@latest add <名稱>`。CLI 會被 `package.json` 的 `packageManager`（yarn）與根目錄的 `deno.lock` 誤導，執行前暫時移走兩者、完成後還原；加 `npm_config_legacy_peer_deps=true`（見 17 的 peer 衝突）；產生的檔案若寫成 `from "cn"`，改成 `@/lib/utils` 並 `npm uninstall cn --legacy-peer-deps`；最後 `npx prettier --write src/components/ui`。
-- 專案改過的 shadcn 檔：`ui/alert.tsx`（`info`/`success`/`warning` variant）、`ui/badge.tsx`（`success`、`destructive-soft` variant）、`ui/sidebar.tsx`（移除 `Ctrl/⌘ + B` 快捷鍵；`SidebarMenuSkeleton` 寬度改固定值，避開 `react-hooks/purity`）、`hooks/use-mobile.ts`（改用 `useSyncExternalStore`，避開 `react-hooks/set-state-in-effect`）。重新 `add` 這些元件會蓋掉修改，要先比對。
+- 專案改過的 shadcn 檔：`ui/alert.tsx`（`info`/`success`/`warning` variant）、`ui/badge.tsx`（`success`、`destructive-soft` variant）、`ui/sidebar.tsx`（移除 `Ctrl/⌘ + B` 快捷鍵；`SidebarMenuSkeleton` 寬度改固定值，避開 `react-hooks/purity`；桌面門檻改為 1024px，`md:` 全改 `lg:`）、`hooks/use-mobile.ts`（改用 `useSyncExternalStore`，避開 `react-hooks/set-state-in-effect`；可傳門檻）。重新 `add` 這些元件會蓋掉修改，要先比對。
 - 只有 `loadingProcess` 與 `tiptab` 需要 `.less`（`mask-image`、編輯器內容樣式）；`pages/user/index.less` 處理頁面高度。Less 斷點在 `src/settings/config.less`：`@SM: 768px; @MD: 1024px; @LG: 1280px`。`vite.config.ts` 設定了 Less `math: 'always'` 與全域變數 `mainColor`。
 - 合併動態 class 用 `twMerge` 或 `cn()`。
 
