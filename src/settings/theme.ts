@@ -14,6 +14,7 @@ import DaisyThemes from './themes.json';
 // 內建主題的變數：shadcn 在 tailwind.config.css，daisyUI 35 套在 themes.css（scripts/daisy-themes.js 產生）
 // 主題管理頁（/admin/theme）改過或新增的主題存在 MongoDB（theme collection），
 // 啟動時由 useThemes 讀回，再以 <style id='theme-overrides'> 蓋過內建值（見下方 setThemeOverrides）
+// 該用哪套主題：前台 = VITE_DEFAULT_THEME；後台 = 導覽列自選 > VITE_DEFAULT_THEME
 // 使用者選的主題存在 lesca-local-storage 的 `theme` 鍵：{ name: '主題名稱' }
 
 export type { TColorKey, TThemeParams, TThemeScheme };
@@ -174,23 +175,27 @@ export const getThemeOverrides = () => overrides;
 export const getThemes = () => themes;
 export const findTheme = (name: string) => themes.find((theme) => theme.name === name);
 
-/** 套用一組覆寫：更新 <style>、快取到 localStorage、通知 useThemeList，並重新套用目前的主題 */
-export const setThemeOverrides = (next: TThemeOverrides) => {
+const commit = (next: TThemeOverrides) => {
   overrides = next;
   themes = buildThemes();
-  Storage.set(OVERRIDES_KEY, { text: JSON.stringify(next) });
   renderStyle();
-  const current = document.documentElement.dataset.theme;
-  if (current && findTheme(current)) applyTheme(current);
+  applyTheme(resolveTheme());
+};
+
+/**
+ * 套用 DB 存的覆寫：更新 <style>、快取到 localStorage、通知訂閱者，並重新套用目前的主題
+ * （useThemes 讀回時、主題管理頁儲存成功時呼叫）
+ */
+export const setThemeOverrides = (next: TThemeOverrides) => {
+  Storage.set(OVERRIDES_KEY, { text: JSON.stringify(next) });
+  commit(next);
   listeners.forEach((listener) => listener());
 };
 
 /** 啟動時先套用上次快取的覆寫，避免等 API 回來前閃一下（src/pages/index.tsx 呼叫） */
 export const initThemeOverrides = () => {
   const cached = Storage.get(OVERRIDES_KEY) as { data?: { text?: string } } | undefined;
-  overrides = parseThemeOverrides(cached?.data?.text);
-  themes = buildThemes();
-  renderStyle();
+  commit(parseThemeOverrides(cached?.data?.text));
 };
 
 const subscribe = (listener: () => void) => {
@@ -198,35 +203,49 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
-/** 目前所有主題（內建 + 覆寫 + 自訂），覆寫更新時元件會重新渲染 */
+/** 目前所有主題（內建 + 覆寫 + 自訂），DB 資料更新時元件會重新渲染 */
 export const useThemeList = () => useSyncExternalStore(subscribe, getThemes);
+
+/** DB 存的覆寫，更新時元件會重新渲染 */
+export const useThemeOverrides = () => useSyncExternalStore(subscribe, getThemeOverrides);
 
 // ---- 目前選用的主題 ------------------------------------------------------------
 
-// 預設主題 = VITE_DEFAULT_THEME（與前台 index.html 相同）；沒設或拼錯時用 shadcn-dark
-const fallbackTheme = () =>
-  findTheme(import.meta.env.VITE_DEFAULT_THEME ?? '')
-    ? import.meta.env.VITE_DEFAULT_THEME
-    : 'shadcn-dark';
-
-// 使用者在導覽列選過的主題優先，否則用 VITE_DEFAULT_THEME
-// 舊版格式 { checked: boolean } 不再採用，視同沒選過
-export const getStoredTheme = (fallback = fallbackTheme()): string => {
-  const stored = Storage.get(THEME_KEY) as { data?: { name?: string } } | undefined;
-  const name = stored?.data?.name;
-  if (name && findTheme(name)) return name;
-  return fallback;
+/** 預設主題 = VITE_DEFAULT_THEME（與前台 index.html 相同）；沒設或拼錯時 shadcn-dark */
+export const getDefaultTheme = () => {
+  const env = import.meta.env.VITE_DEFAULT_THEME ?? '';
+  return findTheme(env) ? env : 'shadcn-dark';
 };
 
+/** 使用者在導覽列自選的主題；沒選過（跟隨預設）回傳 '' */
+export const getPersonalTheme = (): string => {
+  const stored = Storage.get(THEME_KEY) as { data?: { name?: string } } | undefined;
+  const name = stored?.data?.name;
+  return name && findTheme(name) ? name : '';
+};
+
+/** 後台實際使用的主題：自選 > 預設（舊版 { checked } 格式視同沒選過） */
+export const getStoredTheme = () => getPersonalTheme() || getDefaultTheme();
+
+/** 目前網址該用的主題：後台看個人設定，前台一律用預設 */
+export const resolveTheme = () =>
+  location.pathname.startsWith('/admin') ? getStoredTheme() : getDefaultTheme();
+
 export const applyTheme = (name: string) => {
-  const theme = findTheme(name) ?? findTheme(fallbackTheme()) ?? DEFAULT_THEMES[1];
+  const theme = findTheme(name) ?? findTheme(getDefaultTheme()) ?? DEFAULT_THEMES[1];
   const root = document.documentElement;
   root.dataset.theme = theme.name;
   root.classList.toggle('dark', theme.scheme === 'dark');
   root.classList.toggle('light', theme.scheme === 'light');
 };
 
+/** 設定自己的主題；傳 '' 代表跟隨預設 */
 export const setStoredTheme = (name: string) => {
-  Storage.set(THEME_KEY, { name });
-  applyTheme(name);
+  if (name) Storage.set(THEME_KEY, { name });
+  else Storage.remove(THEME_KEY);
+  applyTheme(resolveTheme());
+  listeners.forEach((listener) => listener());
 };
+
+/** 自選的主題（'' = 跟隨預設），導覽列與主題管理頁的「使用」都會即時同步 */
+export const usePersonalTheme = () => useSyncExternalStore(subscribe, getPersonalTheme);

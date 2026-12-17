@@ -10,11 +10,10 @@ import {
   TThemeOverrides,
   TThemeParams,
   getStoredTheme,
-  getThemeOverrides,
   isBuiltinTheme,
-  setStoredTheme,
   setThemeOverrides,
-  useThemeList,
+  setStoredTheme,
+  useThemeOverrides,
 } from '@/settings/theme';
 import { ActionType, AlertType, UserType } from '@/settings/type';
 import { BracesIcon, PaintbrushIcon, RotateCcwIcon, SaveIcon, Trash2Icon } from 'lucide-react';
@@ -49,14 +48,12 @@ const builtinOf = (name: string) => {
 const ThemePage = memo(() => {
   const [context, setContext] = useContext(Context);
   const navigate = useNavigate();
-  const themes = useThemeList();
+  const savedOverrides = useThemeOverrides();
 
   const [saved, loadSaved] = useThemes();
   const [inserted, insert] = useInsert();
   const [updated, update] = useUpdate();
 
-  // 已儲存的覆寫：useThemeList 更新時重新取得
-  const savedOverrides = useMemo(() => getThemeOverrides(), [themes]);
   const [drafts, setDrafts] = useState<TThemeOverrides>(savedOverrides);
   const [touched, setTouched] = useState(false);
   const [selected, setSelected] = useState(() => getStoredTheme());
@@ -152,12 +149,12 @@ const ThemePage = memo(() => {
 
   const onSave = () => {
     pending.current = drafts;
-    const text = JSON.stringify(drafts);
+    const data = { data: JSON.stringify(drafts) };
     const doc = saved?.data[0] as { _id?: string } | undefined;
     if (doc?._id) {
-      update({ collection: THEME_COLLECTION, data: { _id: doc._id, data: { data: text } } });
+      update({ collection: THEME_COLLECTION, data: { _id: doc._id, data } });
     } else {
-      insert({ collection: THEME_COLLECTION, data: { data: text } });
+      insert({ collection: THEME_COLLECTION, data });
     }
   };
 

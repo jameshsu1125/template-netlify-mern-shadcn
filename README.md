@@ -163,21 +163,21 @@ npm run dev
 
 前端變數必須以 `VITE_` 開頭，才會被 Vite 打包進瀏覽器端程式碼。
 
-| 變數                       | 說明                                                                                                                   |
-| :------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
-| `VITE_TITLE`               | 網站標題，同時顯示在後台導覽列與 HTML `<title>`                                                                        |
-| `VITE_SUBSCRIPTION`        | 網站描述，用於 `og:description`                                                                                        |
-| `VITE_URL`                 | 網站網址，用於 `og:url`，也是 gh-pages 部署後自動開啟的網址                                                            |
-| `VITE_FACEBOOK_ID`         | Facebook App ID，用於 `fb:app_id`                                                                                      |
-| `VITE_DEFAULT_THEME`       | 前台預設主題：`shadcn`、`shadcn-dark` 或任一 daisyUI 主題名稱（寫進 `<html data-theme>`，深色主題另加 `class="dark"`） |
-| `VITE_404_CONTACT_ADDRESS` | 404 頁面「Contact support」連結使用的 email                                                                            |
-| `VITE_MOCKING`             | 填 `true` 時啟用 MSW，由瀏覽器端攔截 API                                                                               |
-| `VITE_API_PATH`            | 正式環境的 API 位址，不填則使用 `./api`                                                                                |
-| `VITE_API_PATH_DEV`        | 本機開發（hostname 為 `localhost`）的 API 位址                                                                         |
-| `VITE_AUTH0_DOMAIN`        | Auth0 網域                                                                                                             |
-| `VITE_AUTH0_CLIENT_ID`     | 正式環境使用的 Auth0 Client ID                                                                                         |
-| `VITE_AUTH0_CLIENT_ID_DEV` | 本機開發使用的 Auth0 Client ID                                                                                         |
-| `VITE_AUTH0_AUDIENCE`      | Auth0 API 的 Identifier，必須與後端 `AUTH0_AUDIENCE` 一致                                                              |
+| 變數                       | 說明                                                                                                               |
+| :------------------------- | :----------------------------------------------------------------------------------------------------------------- |
+| `VITE_TITLE`               | 網站標題，同時顯示在後台導覽列與 HTML `<title>`                                                                    |
+| `VITE_SUBSCRIPTION`        | 網站描述，用於 `og:description`                                                                                    |
+| `VITE_URL`                 | 網站網址，用於 `og:url`，也是 gh-pages 部署後自動開啟的網址                                                        |
+| `VITE_FACEBOOK_ID`         | Facebook App ID，用於 `fb:app_id`                                                                                  |
+| `VITE_DEFAULT_THEME`       | 預設主題：`shadcn`、`shadcn-dark` 或任一 daisyUI 主題名稱（寫進 `<html data-theme>`，深色主題另加 `class="dark"`） |
+| `VITE_404_CONTACT_ADDRESS` | 404 頁面「Contact support」連結使用的 email                                                                        |
+| `VITE_MOCKING`             | 填 `true` 時啟用 MSW，由瀏覽器端攔截 API                                                                           |
+| `VITE_API_PATH`            | 正式環境的 API 位址，不填則使用 `./api`                                                                            |
+| `VITE_API_PATH_DEV`        | 本機開發（hostname 為 `localhost`）的 API 位址                                                                     |
+| `VITE_AUTH0_DOMAIN`        | Auth0 網域                                                                                                         |
+| `VITE_AUTH0_CLIENT_ID`     | 正式環境使用的 Auth0 Client ID                                                                                     |
+| `VITE_AUTH0_CLIENT_ID_DEV` | 本機開發使用的 Auth0 Client ID                                                                                     |
+| `VITE_AUTH0_AUDIENCE`      | Auth0 API 的 Identifier，必須與後端 `AUTH0_AUDIENCE` 一致                                                          |
 
 > 請不要把真實的金鑰、密碼提交到版本庫。`.env.local` 已列在 `.gitignore`。
 

@@ -183,7 +183,7 @@ Vite + React 19 + TypeScript 前端，搭配 Netlify Functions（Express + serve
     │   ├── type-unity.ts          # 工具型別（Debug、Equal、ReadyOnly…）
     │   ├── config.ts              # REST_PATH、CAPTURE_PROPERTY
     │   ├── config.less            # 斷點變數 @SM/@MD/@LG
-    │   ├── theme.ts               # 主題切換（applyTheme、getStoredTheme、setStoredTheme、THEMES）
+    │   ├── theme.ts               # 主題切換與主題管理資料（applyTheme、resolveTheme、setStoredTheme、setThemeOverrides）
     │   ├── themes.css             # ★ daisyUI 35 套主題轉成的 shadcn 變數（自動產生，不要手改）
     │   ├── themes.json            # 35 套主題的 daisyUI 原始參數（自動產生；theme.ts、主題管理頁、vite.config.ts 讀取）
     │   ├── themeMap.js / .d.ts    # ★ daisyUI 參數 → shadcn 變數的對應規則（唯一來源，前端與 scripts 共用）
@@ -239,21 +239,21 @@ Vite + React 19 + TypeScript 前端，搭配 Netlify Functions（Express + serve
 
 ### 前端變數
 
-| 變數                       | 用途                                                                                                                                                        |
-| :------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `VITE_TITLE`               | `<title>`、og:title，同時顯示在後台導覽列                                                                                                                   |
-| `VITE_SUBSCRIPTION`        | og:description                                                                                                                                              |
-| `VITE_URL`                 | og:url；`gh-pages` 部署後開啟的網址                                                                                                                         |
-| `VITE_FACEBOOK_ID`         | `fb:app_id`                                                                                                                                                 |
-| `VITE_DEFAULT_THEME`       | 前台預設主題：`shadcn`、`shadcn-dark` 或 daisyUI 主題名（注入 `<html data-theme>`；深色加 `class="dark"`）。注意 `light` / `dark` 現在是 daisyUI 的同名主題 |
-| `VITE_404_CONTACT_ADDRESS` | 404 頁「Contact support」連結的 email                                                                                                                       |
-| `VITE_MOCKING`             | `'true'` 時啟動 MSW                                                                                                                                         |
-| `VITE_API_PATH`            | 正式環境 API 位址；未設定退回 `./api`                                                                                                                       |
-| `VITE_API_PATH_DEV`        | `location.hostname === 'localhost'` 時使用                                                                                                                  |
-| `VITE_AUTH0_DOMAIN`        | Auth0 網域                                                                                                                                                  |
-| `VITE_AUTH0_CLIENT_ID`     | 正式環境 Auth0 Client ID                                                                                                                                    |
-| `VITE_AUTH0_CLIENT_ID_DEV` | `localhost` 使用的 Client ID                                                                                                                                |
-| `VITE_AUTH0_AUDIENCE`      | Auth0 API Identifier，須與後端 `AUTH0_AUDIENCE` 一致                                                                                                        |
+| 變數                       | 用途                                                                                                                                                                                              |
+| :------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `VITE_TITLE`               | `<title>`、og:title，同時顯示在後台導覽列                                                                                                                                                         |
+| `VITE_SUBSCRIPTION`        | og:description                                                                                                                                                                                    |
+| `VITE_URL`                 | og:url；`gh-pages` 部署後開啟的網址                                                                                                                                                               |
+| `VITE_FACEBOOK_ID`         | `fb:app_id`                                                                                                                                                                                       |
+| `VITE_DEFAULT_THEME`       | 預設主題（前台一律用它；後台沒在導覽列自選時用它）：`shadcn`、`shadcn-dark` 或 daisyUI 主題名（注入 `<html data-theme>`；深色加 `class="dark"`）。注意 `light` / `dark` 現在是 daisyUI 的同名主題 |
+| `VITE_404_CONTACT_ADDRESS` | 404 頁「Contact support」連結的 email                                                                                                                                                             |
+| `VITE_MOCKING`             | `'true'` 時啟動 MSW                                                                                                                                                                               |
+| `VITE_API_PATH`            | 正式環境 API 位址；未設定退回 `./api`                                                                                                                                                             |
+| `VITE_API_PATH_DEV`        | `location.hostname === 'localhost'` 時使用                                                                                                                                                        |
+| `VITE_AUTH0_DOMAIN`        | Auth0 網域                                                                                                                                                                                        |
+| `VITE_AUTH0_CLIENT_ID`     | 正式環境 Auth0 Client ID                                                                                                                                                                          |
+| `VITE_AUTH0_CLIENT_ID_DEV` | `localhost` 使用的 Client ID                                                                                                                                                                      |
+| `VITE_AUTH0_AUDIENCE`      | Auth0 API Identifier，須與後端 `AUTH0_AUDIENCE` 一致                                                                                                                                              |
 
 Auth0 後台要做三件事（詳見 [README 的 Auth0 設定提醒](README.md#auth0-設定提醒)）：
 
@@ -391,7 +391,7 @@ export const Reducer = (state: IState, action: IAction): IState => {
 2. 顯示順序：`useAuth0().error` 有值 → `<LoginFailed />`；Auth0 `isLoading` → `<LoadingProcess />`；`user` 存在 → `<UserPage />`；否則 `<Login />`。
    **`error` 分支必留**：Auth0 拒絕請求時（audience 不存在、client 未被授權存取該 API）會帶 `?error=...` 導回 `/admin` 且 `user` 為 `undefined`，少了它會無限跳回登入頁。
 3. `UserPage`：
-   - 依導覽列選的主題套用（`applyTheme(getStoredTheme())`，未選過時用 `VITE_DEFAULT_THEME`（沒設定時 `shadcn-dark`））。
+   - 套用主題（`applyTheme(resolveTheme())`）：導覽列自選的 > `VITE_DEFAULT_THEME`（沒設定時 `shadcn-dark`）。
    - **先**以 `setTokenGetter(() => getAccessTokenSilently(), () => loginWithRedirect())` 註冊 token getter（effect 順序不可調換，否則第一個請求沒有 header）。
    - 拿到 Auth0 `user` 後呼叫 `useLogin` 的 `run()`（**不帶參數**）。
    - `res` 為 `true` 就取 access token 寫入 `setContext({ type: ActionType.User, state: { token, email, name, picture, type } })`。
@@ -514,7 +514,7 @@ shadcn `Button` 的薄包裝，保留舊 API。Props：`children`、`className`�
 
 後台外框：`Drawer` props 只有 `children`。使用 shadcn `Sidebar`（`SidebarProvider` + `Sidebar` + `SidebarInset`）：`lg`（1024px）以上固定展開，以下變成 `Sheet`，換頁時自動關閉（`setOpenMobile(false)`）。`SidebarProvider` 會寫 `sidebar_state` cookie；shadcn 原本的 `Ctrl/⌘ + B` 快捷鍵已移除（會和編輯器粗體衝突）。
 
-- `navBar.tsx`：標題 `VITE_TITLE`、主題選單（調色盤按鈕 + `DropdownMenuRadioGroup`，37 套含色票；`src/settings/theme.ts`，存 `lesca-local-storage` 的 `theme` 鍵 `{ name }`，未選過時用 `VITE_DEFAULT_THEME`（沒設定時 `shadcn-dark`））；`NavBarMobile` 為手機版（`useSidebar().toggleSidebar`）。
+- `navBar.tsx`：標題 `VITE_TITLE`、主題選單（調色盤按鈕 + `DropdownMenuRadioGroup`，37 套含色票；`src/settings/theme.ts`，第一項「跟隨預設」（`VITE_DEFAULT_THEME`）；自選的存 `lesca-local-storage` 的 `theme` 鍵 `{ name }`，跟隨時刪除該鍵）；`NavBarMobile` 為手機版（`useSidebar().toggleSidebar`）。
 - `mainBar.tsx`：`SidebarGroup` + `SidebarGroupLabel` 三區：工具（`Album`、`Editor`）、資料（依 `SETTING.mongodb` 自動產生，**略過 index 0 與 `theme`**（`MANAGED_COLLECTIONS`），連結 `/<collection>`）、管理（僅 `admin` 看得到「使用者列表」→ `/user`、「主題管理」→ `/theme`）；以 `useLocation` 設定 `SidebarMenuButton` 的 `isActive`。
 - `userBar.tsx`：比照 shadcn `dashboard-01` 的 `NavUser`。`SidebarMenuButton` 顯示 `Avatar`、名稱、權限 `Badge`（`admin`管理員 / `inHouse`內部人員 / `user`使用者 / `guest`訪客）、email；點擊開 `DropdownMenu`，內有「登出」（Auth0 `logout()`）。
 - 必須在 `BrowserRouter`、`Context.Provider`、Auth0 Provider 內使用。`Tooltip` 需要 `TooltipProvider`：`SidebarProvider` 內建一個，`AdminApp` 最外層也包了一個（給 portal 出去的 Modal 用）。
@@ -737,7 +737,7 @@ export const SETTING = {
 
 - `src/settings/global.css` 引入 `tailwind.config.css`：Tailwind 4、`tw-animate-css`、`@tailwindcss/typography`，以及 shadcn 的色彩變數（`:root` 淺色、`.dark` 深色、`@theme inline` 對應成 Tailwind 色）。`src/pages/index.tsx` 已 import。**已移除 daisyUI 套件**，不要再寫 `btn`、`card`、`modal`、`base-100` 之類的 daisyUI class（daisyUI 的主題配色已移植成 shadcn 變數，見下一點）。
 - UI 元件在 `src/components/ui/`（shadcn CLI 產生，`components.json` 設定）。**不要寫死 hex 色碼**，用 shadcn 語意色：`bg-background`、`text-foreground`、`bg-muted`、`text-muted-foreground`、`bg-card`、`bg-primary` / `text-primary-foreground`、`text-destructive`、`border`（預設邊框色）。專案另外加了 `success`、`warning`、`info`（含 `-foreground`）。
-- 主題 = `<html data-theme="名稱">`，共 37 套：`shadcn`、`shadcn-dark`（`tailwind.config.css`）+ daisyUI 5.8.3 的 35 套（`src/settings/themes.css`，自動產生，對應規則見 [src/settings/README.md](src/settings/README.md#主題daisyui-主題移植)）。深色主題另加 `class="dark"`。`themes.css` 由 `global.css` 在 `tailwind.config.css` **之後**載入，順序不可調換（同權重，後者勝）。前台由 `index.html` 注入 `VITE_DEFAULT_THEME`（`vite.config.ts` 讀 `themes.json` 決定是否加 `dark`）；後台由 `src/settings/theme.ts` 依 `lesca-local-storage` 的 `theme` 鍵（`{ name }`）切換（`UserPage` 載入時套用、`navBar` 選單切換）。對應規則只在 `src/settings/themeMap.js`（`scripts/daisy-themes.js` 也 import 它）；改規則後重跑腳本產生 `themes.css`。主題管理頁存的覆寫 / 自訂主題由 `setThemeOverrides` 寫進 `<style id='theme-overrides'>`（選擇器重複兩次提高權重），啟動時 `initThemeOverrides()` 先套用 `lesca-local-storage` 的快取。專案另加的變數：`--tertiary`（daisy accent → Toggle 按下）、`--neutral`（Tooltip）、`--field-radius`（`rounded-field`：Button / Input / Select / Toggle）、`--selector-radius`（`rounded-selector`：Badge；Checkbox 最多 4px）、`--border-width`（接到 Tailwind 的 `--default-border-width`，所有 `border` / `border-b`… 都跟著變）；shadcn 預設值在 `tailwind.config.css`，維持原本外觀。新元件請沿用這些 token（欄位類用 `rounded-field`），不要寫死 `rounded-md`。
+- 主題 = `<html data-theme="名稱">`，共 37 套：`shadcn`、`shadcn-dark`（`tailwind.config.css`）+ daisyUI 5.8.3 的 35 套（`src/settings/themes.css`，自動產生，對應規則見 [src/settings/README.md](src/settings/README.md#主題daisyui-主題移植)）。深色主題另加 `class="dark"`。`themes.css` 由 `global.css` 在 `tailwind.config.css` **之後**載入，順序不可調換（同權重，後者勝）。主題選用（`theme.ts` 的 `resolveTheme()`）：前台一律用 `VITE_DEFAULT_THEME`（`index.html` 建置時注入，`vite.config.ts` 讀 `themes.json` 決定是否加 `dark`）；後台 = 導覽列自選的（`lesca-local-storage` 的 `theme` 鍵 `{ name }`）> `VITE_DEFAULT_THEME`，選單有「跟隨預設」。對應規則只在 `src/settings/themeMap.js`（`scripts/daisy-themes.js` 也 import 它）；改規則後重跑腳本產生 `themes.css`。主題管理頁存的覆寫 / 自訂主題由 `setThemeOverrides` 寫進 `<style id='theme-overrides'>`（選擇器重複兩次提高權重），啟動時 `initThemeOverrides()` 先套用 `lesca-local-storage` 的快取。專案另加的變數：`--tertiary`（daisy accent → Toggle 按下）、`--neutral`（Tooltip）、`--field-radius`（`rounded-field`：Button / Input / Select / Toggle）、`--selector-radius`（`rounded-selector`：Badge；Checkbox 最多 4px）、`--border-width`（接到 Tailwind 的 `--default-border-width`，所有 `border` / `border-b`… 都跟著變）；shadcn 預設值在 `tailwind.config.css`，維持原本外觀。新元件請沿用這些 token（欄位類用 `rounded-field`），不要寫死 `rounded-md`。
 - 層級：Radix 的 `Dialog` / `AlertDialog` / `Popover` / `DropdownMenu` 都是 `z-50`；`Alert`、`LoadingProcess`、相簿上傳佇列用 `z-[60]` 蓋在上面。
 - 新增 shadcn 元件：`npx shadcn@latest add <名稱>`。CLI 會被 `package.json` 的 `packageManager`（yarn）與根目錄的 `deno.lock` 誤導，執行前暫時移走兩者、完成後還原；加 `npm_config_legacy_peer_deps=true`（見 17 的 peer 衝突）；產生的檔案若寫成 `from "cn"`，改成 `@/lib/utils` 並 `npm uninstall cn --legacy-peer-deps`；最後 `npx prettier --write src/components/ui`。
 - 專案改過的 shadcn 檔：`ui/alert.tsx`（`info`/`success`/`warning` variant）、`ui/badge.tsx`（`success`、`destructive-soft` variant；`size='sm'`，高 16px）、`ui/sidebar.tsx`（移除 `Ctrl/⌘ + B` 快捷鍵；`SidebarMenuSkeleton` 寬度改固定值，避開 `react-hooks/purity`；桌面門檻改為 1024px，`md:` 全改 `lg:`）、`hooks/use-mobile.ts`（改用 `useSyncExternalStore`，避開 `react-hooks/set-state-in-effect`；可傳門檻）；主題 token：`ui/button.tsx`、`ui/input.tsx`、`ui/select.tsx`（trigger）、`ui/toggle.tsx`、`ui/toggle-group.tsx` 改 `rounded-field`，`ui/badge.tsx` 改 `rounded-selector`，`ui/checkbox.tsx` 改 `rounded-[min(var(--selector-radius),4px)]`，`ui/toggle.tsx` 按下狀態改 `bg-tertiary`，`ui/tooltip.tsx` 改 `bg-neutral`（各檔第一行有註解）；`ui/field.tsx` 已安裝（未修改）。重新 `add` 這些元件會蓋掉修改，要先比對。

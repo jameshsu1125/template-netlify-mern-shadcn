@@ -4,7 +4,7 @@ import useConnect from '@/hooks/useConnect';
 import useLogin from '@/hooks/useLogin';
 import { Context } from '@/settings/constant';
 import { setTokenGetter } from '@/settings/fetcher';
-import { applyTheme, getStoredTheme } from '@/settings/theme';
+import { applyTheme, resolveTheme } from '@/settings/theme';
 import { ActionType } from '@/settings/type';
 import { useAuth0 } from '@auth0/auth0-react';
 import { lazy, memo, Suspense, useCallback, useContext, useEffect, useState } from 'react';
@@ -50,9 +50,9 @@ const UserPage = memo(() => {
   const [failure, setFailure] = useState<string | undefined>();
   const { user, getAccessTokenSilently, loginWithRedirect } = useAuth0();
 
-  // 後台主題：讀取使用者在導覽列選的主題（未設定時為 shadcn-dark）
+  // 後台主題：導覽列自選的主題 > VITE_DEFAULT_THEME
   useEffect(() => {
-    applyTheme(getStoredTheme());
+    applyTheme(resolveTheme());
   }, []);
 
   // registered before any request so every call carries a fresh access token

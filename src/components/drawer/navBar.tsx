@@ -12,14 +12,14 @@ import { useSidebar } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   TTheme,
-  applyTheme,
-  getStoredTheme,
+  getDefaultTheme,
   isBuiltinTheme,
   setStoredTheme,
+  usePersonalTheme,
   useThemeList,
 } from '@/settings/theme';
-import { PaletteIcon } from 'lucide-react';
-import { memo, useEffect, useState } from 'react';
+import { GlobeIcon, PaletteIcon } from 'lucide-react';
+import { memo } from 'react';
 import { BsLayoutSidebarInset } from 'react-icons/bs';
 import { Link } from 'react-router-dom';
 
@@ -45,18 +45,20 @@ const ThemeItems = ({ themes }: { themes: TTheme[] }) =>
 
 const SHADCN_NAMES = ['shadcn', 'shadcn-dark'];
 
+// 選單裡「跟隨預設」的值（沒自選過）；實際主題由 VITE_DEFAULT_THEME 決定
+const FOLLOW_SITE = '__site__';
+
 const NavBar = memo(() => {
-  const [theme, setTheme] = useState(() => getStoredTheme());
+  // '' = 跟隨預設；主題由 setStoredTheme 套用，這裡只管選單
+  const personal = usePersonalTheme();
   const themes = useThemeList();
+  const defaultTheme = getDefaultTheme();
+  const theme = personal || defaultTheme;
   const custom = themes.filter((t) => !isBuiltinTheme(t.name));
   const daisy = themes.filter((t) => isBuiltinTheme(t.name) && !SHADCN_NAMES.includes(t.name));
 
-  useEffect(() => {
-    applyTheme(theme);
-  }, []);
-
-  const onChange = (name: string) => {
-    setTheme(name);
+  const onChange = (value: string) => {
+    const name = value === FOLLOW_SITE ? '' : value;
     setStoredTheme(name);
   };
 
@@ -76,10 +78,19 @@ const NavBar = memo(() => {
               </Button>
             </DropdownMenuTrigger>
           </TooltipTrigger>
-          <TooltipContent>主題：{theme}</TooltipContent>
+          <TooltipContent>
+            主題：{theme}
+            {!personal && '（預設）'}
+          </TooltipContent>
         </Tooltip>
         <DropdownMenuContent align='end' className='w-56'>
-          <DropdownMenuRadioGroup value={theme} onValueChange={onChange}>
+          <DropdownMenuRadioGroup value={personal || FOLLOW_SITE} onValueChange={onChange}>
+            <DropdownMenuRadioItem value={FOLLOW_SITE}>
+              <GlobeIcon />
+              跟隨預設
+              <span className='text-muted-foreground ml-auto truncate text-xs'>{defaultTheme}</span>
+            </DropdownMenuRadioItem>
+            <DropdownMenuSeparator />
             <DropdownMenuLabel>shadcn</DropdownMenuLabel>
             <ThemeItems themes={themes.filter((t) => SHADCN_NAMES.includes(t.name))} />
             {custom.length > 0 && (

@@ -13,7 +13,7 @@
 | `fetcher.ts`    | `post` / `get` 包裝層。每次請求前用 Auth0 的 `getAccessTokenSilently()` 更新 `Authorization` header，hooks 一律透過它呼叫 API |
 | `config.less`   | Less 斷點變數 `@SM`（768px）、`@MD`（1024px）、`@LG`（1280px），給 `.less` 檔 `@import`                                       |
 | `global.css`    | 全域樣式，並載入 `tailwind.config.css`（Tailwind 與 shadcn 色彩變數）                                                         |
-| `theme.ts`      | 主題切換（`applyTheme`、`getStoredTheme`、`setStoredTheme`），見下方「主題」                                                  |
+| `theme.ts`      | 主題切換與主題管理資料（`applyTheme`、`resolveTheme`、`setStoredTheme`、`setThemeOverrides`），見下方「主題」                 |
 | `themes.css`    | daisyUI 35 套主題轉成的 shadcn 變數（自動產生）                                                                               |
 | `themes.json`   | 主題名稱與淺色／深色清單                                                                                                      |
 
@@ -142,7 +142,10 @@ const Demo = () => {
 - `themes.css`：35 套 daisyUI 主題轉成的變數，**自動產生，不要手改**。必須在 `tailwind.config.css` 之後載入（`global.css` 的順序），否則會被 `.dark` 蓋掉。
 - `themes.json`：35 套主題的 daisyUI 原始參數（`scheme`、20 個顏色、三種圓角、邊框粗細），`theme.ts`、主題管理頁與 `vite.config.ts` 都會讀。
 - `themeMap.js`（型別在 `themeMap.d.ts`）：daisyUI 參數 → shadcn 變數的對應規則，**唯一來源**。前端與 `scripts/daisy-themes.js` 共用，所以寫成純 JS。
-- `theme.ts`：`BUILTIN_THEMES` / `DEFAULT_THEMES` / `DAISY_THEMES` 清單、`useThemeList()`（含覆寫與自訂主題）；`applyTheme(name)` 設定 `data-theme` 與 `dark` class；`getStoredTheme()` / `setStoredTheme(name)` 讀寫 `lesca-local-storage` 的 `theme` 鍵（`{ name }`）。使用者在導覽列選過的主題優先，沒選過就用 `VITE_DEFAULT_THEME`（沒設定時 `shadcn-dark`），與前台一致；舊版的 `{ checked }` 格式視同沒選過。
+- `theme.ts`：`BUILTIN_THEMES` / `DEFAULT_THEMES` / `DAISY_THEMES` 清單、`useThemeList()`（含覆寫與自訂主題）；`applyTheme(name)` 設定 `data-theme` 與 `dark` class。
+- 該用哪套主題（`resolveTheme()`）：
+  - **前台**：一律 `VITE_DEFAULT_THEME`（`getDefaultTheme()`，沒設或拼錯時 `shadcn-dark`）。
+  - **後台**：使用者在導覽列自選的（`getPersonalTheme()`，存在 `lesca-local-storage` 的 `theme` 鍵 `{ name }`）> `VITE_DEFAULT_THEME`。選單的「跟隨預設」= `setStoredTheme('')`，會刪掉 `theme` 鍵。舊版的 `{ checked }` 格式視同沒選過。
 
 daisyUI 變數對應到 shadcn 變數的規則：
 
@@ -172,11 +175,11 @@ daisyUI 的 `base-300`、`--depth`、`--noise`、`--size-*` 沒有對應，未�
 
 admin 可以在主題管理頁修改任何主題的參數，或新增自訂主題（說明見 [src/pages/README.md](../pages/README.md#theme)）。資料流程：
 
-1. 修改的結果存在 MongoDB 的 `theme` collection（**只有一筆**，`data` 是 JSON 字串：`{ 主題名稱: 參數 }`）。名稱是內建主題就是覆寫，否則是自訂主題。只存有改過的主題。
+1. 修改的結果存在 MongoDB 的 `theme` collection（**只有一筆**）：`data` 是 JSON 字串 `{ 主題名稱: 參數 }`（名稱是內建主題就是覆寫，否則是自訂主題，只存有改過的）。預設主題不存在這裡，一律由 `VITE_DEFAULT_THEME` 決定。
 2. 寫入走一般的 `insert` / `update`，限 `admin`（後端 `requiresAdmin`）；讀取走公開的 `GET /api/themes`，前台訪客也讀得到。
-3. `app.tsx` 啟動時呼叫 `useThemes` 讀回並 `setThemeOverrides()`：用 `themeMap.js` 轉成變數，寫進 `<head>` 最後的 `<style id='theme-overrides'>`（選擇器重複兩次提高權重，一定蓋過 `themes.css`），並快取到 `lesca-local-storage` 的 `themeOverrides` 鍵。
+3. `app.tsx` 啟動時呼叫 `useThemes` 讀回並 `setThemeOverrides()`：用 `themeMap.js` 轉成變數，寫進 `<head>` 最後的 `<style id='theme-overrides'>`（選擇器重複兩次提高權重，一定蓋過 `themes.css`）；快取到 `lesca-local-storage` 的 `themeOverrides` 鍵；最後依 `resolveTheme()` 重新套用主題。`useThemeOverrides()` / `useThemeList()` 讓元件在資料更新時重新渲染。
 4. `index.tsx` 在掛載 React 前先呼叫 `initThemeOverrides()` 套用快取，避免等 API 時閃一下。快取與 DB 不同時，以 DB 為準。
-5. `parseThemeOverrides()` 會略過格式不對或名稱不合法（只允許小寫英數與 `-`）的項目。
+5. `parseThemeOverrides()` 會略過格式不對、名稱不合法（只允許小寫英數與 `-`）或值不是合法 CSS（`CSS.supports`）的項目。
 
 更新 daisyUI 主題（版本號會寫進 `themes.css` 檔頭）：
 
