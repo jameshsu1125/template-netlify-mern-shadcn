@@ -52,7 +52,7 @@ import Drawer from '@/components/drawer';
 
 | 區塊         | 說明                                                                                                                                                                                                                                            |
 | :----------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 左：標題     | 顯示 `VITE_TITLE`，點擊回到首頁                                                                                                                                                                                                                 |
+| 左：標題     | 比照 shadcn `dashboard-01`：`SidebarMenuButton` + `LayoutDashboardIcon` + `text-base font-semibold` 的 `VITE_TITLE`，點擊回到首頁                                                                                                               |
 | 右：主題切換 | 調色盤按鈕開 `DropdownMenu`，第一項「跟隨預設」（右側顯示 `VITE_DEFAULT_THEME`，沒設定時 `shadcn-dark`），其下分 shadcn／自訂／daisyUI 淺色／daisyUI 深色，每項有色票；自選的存進 `lesca-local-storage` 的 `theme` 鍵，選「跟隨預設」時刪除該鍵 |
 
 `NavBarMobile` 是手機版的精簡列：開啟側邊欄的按鈕（`useSidebar().toggleSidebar`）加上標題。

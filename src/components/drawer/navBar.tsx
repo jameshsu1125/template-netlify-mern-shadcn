@@ -8,7 +8,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useSidebar } from '@/components/ui/sidebar';
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   TTheme,
@@ -18,7 +23,7 @@ import {
   usePersonalTheme,
   useThemeList,
 } from '@/settings/theme';
-import { GlobeIcon, PaletteIcon } from 'lucide-react';
+import { GlobeIcon, LayoutDashboardIcon, PaletteIcon } from 'lucide-react';
 import { memo } from 'react';
 import { BsLayoutSidebarInset } from 'react-icons/bs';
 import { Link } from 'react-router-dom';
@@ -63,12 +68,18 @@ const NavBar = memo(() => {
   };
 
   return (
-    <div className='bg-sidebar-accent z-10 flex min-h-16 items-center gap-2 px-2 shadow-sm'>
-      <div className='min-w-0 flex-1'>
-        <Button asChild variant='ghost' className='h-auto px-3 py-2 text-xl'>
-          <Link to='/'>{import.meta.env.VITE_TITLE}</Link>
-        </Button>
-      </div>
+    <div className='flex items-center gap-2 border-b p-2'>
+      {/* 比照 shadcn dashboard-01 的 SidebarHeader：小圖示 + text-base 粗體標題 */}
+      <SidebarMenu className='min-w-0 flex-1'>
+        <SidebarMenuItem>
+          <SidebarMenuButton asChild className='data-[slot=sidebar-menu-button]:p-1.5!'>
+            <Link to='/'>
+              <LayoutDashboardIcon className='size-5!' />
+              <span className='truncate text-base font-semibold'>{import.meta.env.VITE_TITLE}</span>
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
       <DropdownMenu>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -128,7 +139,7 @@ export const NavBarMobile = memo(() => {
       >
         <BsLayoutSidebarInset />
       </Button>
-      {import.meta.env.VITE_TITLE}
+      <span className='truncate text-base font-semibold'>{import.meta.env.VITE_TITLE}</span>
     </div>
   );
 });
