@@ -53,19 +53,20 @@ type TUploadResult = {
 
 ## Hook 一覽
 
-| Hook                              | 檔案               | 用途                 | 呼叫的 API             |
-| :-------------------------------- | :----------------- | :------------------- | :--------------------- |
-| [`useConnect`](#useconnect)       | `useConnect.ts`    | 檢查資料庫連線       | `GET /api/connect`     |
-| [`useLogin`](#uselogin)           | `useLogin.ts`      | 登入並取得 token     | `POST /api/login`      |
-| [`useSelect`](#useselect)         | `useSelect.ts`     | 取得整個 collection  | `POST /api/select`     |
-| [`useInsert`](#useinsert)         | `useInsert.ts`     | 新增一筆資料         | `POST /api/insert`     |
-| [`useInsertMany`](#useinsertmany) | `useInsert.ts`     | 新增多筆資料         | `POST /api/insertMany` |
-| [`useUpdate`](#useupdate)         | `useUpdate.ts`     | 更新一筆資料         | `POST /api/update`     |
-| [`useDelete`](#usedelete)         | `useDelete.ts`     | 刪除一筆資料         | `POST /api/delete`     |
-| [`useUpload`](#useupload)         | `useUpload.ts`     | 上傳圖片             | `POST /api/upload`     |
-| [`useSearch`](#usesearch)         | `useSearch.ts`     | 列出相簿內容         | `POST /api/search`     |
-| [`useRemove`](#useremove)         | `useRemove.ts`     | 刪除單一圖片或資料夾 | `POST /api/remove`     |
-| [`useRemoveMany`](#useremovemany) | `useRemoveMany.ts` | 刪除多張圖片         | `POST /api/removeMany` |
+| Hook                              | 檔案               | 用途                 | 呼叫的 API                |
+| :-------------------------------- | :----------------- | :------------------- | :------------------------ |
+| [`useConnect`](#useconnect)       | `useConnect.ts`    | 檢查資料庫連線       | `GET /api/connect`        |
+| [`useLogin`](#uselogin)           | `useLogin.ts`      | 登入並取得 token     | `POST /api/login`         |
+| [`useSelect`](#useselect)         | `useSelect.ts`     | 取得整個 collection  | `POST /api/select`        |
+| [`useInsert`](#useinsert)         | `useInsert.ts`     | 新增一筆資料         | `POST /api/insert`        |
+| [`useInsertMany`](#useinsertmany) | `useInsert.ts`     | 新增多筆資料         | `POST /api/insertMany`    |
+| [`useUpdate`](#useupdate)         | `useUpdate.ts`     | 更新一筆資料         | `POST /api/update`        |
+| [`useDelete`](#usedelete)         | `useDelete.ts`     | 刪除一筆資料         | `POST /api/delete`        |
+| [`useUpload`](#useupload)         | `useUpload.ts`     | 上傳圖片             | `POST /api/upload`        |
+| [`useSearch`](#usesearch)         | `useSearch.ts`     | 列出相簿內容         | `POST /api/search`        |
+| [`useRemove`](#useremove)         | `useRemove.ts`     | 刪除單一圖片或資料夾 | `POST /api/remove`        |
+| [`useRemoveMany`](#useremovemany) | `useRemoveMany.ts` | 刪除多張圖片         | `POST /api/removeMany`    |
+| [`useThemes`](#usethemes)         | `useThemes.ts`     | 讀取並套用自訂主題   | `GET /api/themes`（公開） |
 
 另外有一個非 API 的 hook：`use-mobile.ts` 的 `useIsMobile(breakpoint = 768)`，視窗寬度小於門檻時回傳 `true`（以 `useSyncExternalStore` 訂閱 `matchMedia`）。它由 shadcn 產生；`Sidebar` 傳 `1024`（≥1024px 固定展開），`user/add.tsx` 用預設 768 切換表單排列方向；檔名沿用 shadcn 的 kebab-case。
 
@@ -259,7 +260,7 @@ export default function Demo() {
 
 ## 圖片（相簿）
 
-圖片儲存位置由後端環境變數 `CLOUD_STORAGE_TYPE` 決定（Cloudinary 或 BunnyCDN），前端 hook 的用法相同。
+圖片一律儲存在 BunnyCDN（後端環境變數 `BUNNY_*`）。
 
 ### useUpload
 
@@ -328,9 +329,9 @@ const [respond, remove] = useRemove();
 remove({ public_id: 'banner/photo' });
 ```
 
-| 項目                 | 說明                                                                                                                                                 |
-| :------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `run({ public_id })` | Cloudinary 模式傳 `public_id`；BunnyCDN 模式後端把這個值當作檔案路徑（`href`）。相簿元件實際傳入的值見 [album 的說明](../components/album/README.md) |
+| 項目                 | 說明                                                                                                                               |
+| :------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
+| `run({ public_id })` | 後端把這個值當作儲存路徑或 CDN 網址（以 `toBunnyPath` 驗證）。相簿元件實際傳入的值見 [album 的說明](../components/album/README.md) |
 
 ### useRemoveMany
 
@@ -364,3 +365,18 @@ removeMany({ public_ids: ['banner/a', 'banner/b'] });
 - `Fetcher` 的連線位址在 `src/pages/index.tsx` 初始化：`localhost` 使用 `VITE_API_PATH_DEV`，其他環境使用 `VITE_API_PATH`，兩者都沒設定時使用 `./api`。
 - hook 必須在 `Context.Provider` 之內使用（會呼叫 `useContext(Context)`），`useSelect` 例外。
 - 每次呼叫 `run` 都會覆蓋上一次的 `respond`。同一個畫面要同時處理多個請求時，請各自使用獨立的 hook。
+
+## useThemes
+
+讀取主題管理頁存的主題並立即套用到整站（`setThemeOverrides`）。`GET /api/themes` 是**公開**路由，前台沒登入也能用。
+
+- 不開 `LoadingProcess`、不需要 `Context.Provider`；連不上時維持快取或內建主題，不丟例外。
+- `respond.data[0]` 是 `theme` collection 唯一的那筆（`{ _id, data }`），沒存過時是空陣列。主題管理頁用它的 `_id` 決定儲存時要 `useUpdate` 還是 `useInsert`。
+- `app.tsx` 的 `App` 在載入時呼叫一次。
+
+```tsx
+const [respond, loadThemes] = useThemes();
+useEffect(() => {
+  loadThemes();
+}, []);
+```

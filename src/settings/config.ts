@@ -7,7 +7,8 @@ export const REST_PATH = {
   insertMany: 'insertMany',
   delete: 'delete',
   update: 'update',
-  // cloudinary images
+  themes: 'themes', // 公開：讀取主題管理頁存的主題（GET）
+  // images (BunnyCDN)
   upload: 'upload',
   search: 'search',
   remove: 'remove',

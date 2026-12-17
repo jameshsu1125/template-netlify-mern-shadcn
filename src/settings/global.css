@@ -1,4 +1,6 @@
 @import url('../../tailwind.config.css');
+/* daisyUI 主題要在 tailwind.config.css 之後，才能蓋過 :root / .dark */
+@import url('./themes.css');
 body {
   margin: 0;
 

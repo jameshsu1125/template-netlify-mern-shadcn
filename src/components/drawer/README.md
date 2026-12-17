@@ -50,10 +50,10 @@ import Drawer from '@/components/drawer';
 
 側邊欄最上方：
 
-| 區塊         | 說明                                                                                                                      |
-| :----------- | :------------------------------------------------------------------------------------------------------------------------ |
-| 左：標題     | 顯示 `VITE_TITLE`，點擊回到首頁                                                                                           |
-| 右：主題切換 | 太陽／月亮按鈕，在淺色與深色間切換（`<html class="dark">`），狀態用 `lesca-local-storage` 存在 `theme` 鍵，未設定時為深色 |
+| 區塊         | 說明                                                                                                                                                                                                                                            |
+| :----------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 左：標題     | 比照 shadcn `dashboard-01`：`SidebarMenuButton` + `LayoutDashboardIcon` + `text-base font-semibold` 的 `VITE_TITLE`，點擊回到首頁                                                                                                               |
+| 右：主題切換 | 調色盤按鈕開 `DropdownMenu`，第一項「跟隨預設」（右側顯示 `VITE_DEFAULT_THEME`，沒設定時 `shadcn-dark`），其下分 shadcn／自訂／daisyUI 淺色／daisyUI 深色，每項有色票；自選的存進 `lesca-local-storage` 的 `theme` 鍵，選「跟隨預設」時刪除該鍵 |
 
 `NavBarMobile` 是手機版的精簡列：開啟側邊欄的按鈕（`useSidebar().toggleSidebar`）加上標題。
 
@@ -61,11 +61,11 @@ import Drawer from '@/components/drawer';
 
 側邊欄的主要選單（`SidebarGroup` + `SidebarGroupLabel` + `SidebarMenuButton`），目前所在頁面以 `isActive` 標示：
 
-| 區塊 | 內容                                                                                                         |
-| :--- | :----------------------------------------------------------------------------------------------------------- |
-| 工具 | 固定的兩個連結：`Album`（`/album`）、`Editor`（`/editor`）                                                   |
-| 資料 | 依 `SETTING.mongodb` 自動產生，**略過第一項**（使用者資料表），每項連結到 `/<collection 名稱>`；沒有則不顯示 |
-| 管理 | 僅 `admin` 看得到「使用者列表」，連結到第一個 collection（`/user`）                                          |
+| 區塊 | 內容                                                                                                                                            |
+| :--- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 工具 | 固定的兩個連結：`Album`（`/album`）、`Editor`（`/editor`）                                                                                      |
+| 資料 | 依 `SETTING.mongodb` 自動產生，**略過第一項**（使用者資料表）與 `theme`（`MANAGED_COLLECTIONS`），每項連結到 `/<collection 名稱>`；沒有則不顯示 |
+| 管理 | 僅 `admin` 看得到：「使用者列表」（`/user`）、「主題管理」（`/theme`）                                                                          |
 
 > 新增 collection 後它會自動出現在「資料」，但你需要自己建立對應路由的頁面，否則點進去是 404。
 
@@ -88,4 +88,4 @@ import Drawer from '@/components/drawer';
 
 - `SidebarProvider` 會寫入 `sidebar_state` cookie。shadcn 原本的 `Ctrl/⌘ + B` 快捷鍵已在 `ui/sidebar.tsx` 移除，因為它會和編輯器的粗體快捷鍵衝突，且桌面版收合後沒有按鈕可以打開。
 - 必須在 `BrowserRouter` 與 `Context.Provider` 內使用，並且需要 Auth0 Provider（`UserBar` 呼叫 `useAuth0`）。
-- 主題只有淺色／深色兩種，色彩變數在根目錄 `tailwind.config.css` 的 `:root` 與 `.dark`；切換邏輯在 `src/settings/theme.ts`。
+- 主題共 37 套（shadcn 2 套 + daisyUI 35 套），切換邏輯在 `src/settings/theme.ts`，說明見 [src/settings/README.md](../../settings/README.md#主題daisyui-主題移植)。

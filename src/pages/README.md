@@ -15,6 +15,7 @@
 | `user/`         | 使用者管理頁（僅管理員）                                            |
 | `album/`        | 相簿頁                                                              |
 | `editor/`       | 富文字編輯頁                                                        |
+| `theme/`        | 主題管理頁（僅管理員）                                              |
 | `error/`        | 404 頁                                                              |
 | `LICENSE`       | MIT 授權文字                                                        |
 | `.env.defaults` | 前端環境變數範本，複製成 `.env.local` 使用                          |
@@ -71,7 +72,7 @@ index.html
    **不要改回導向 `/`**，那會讓使用者卡在沒有登出按鈕的前台，也看不到失敗原因。
 5. 全域狀態有 token 之後，才渲染 `DrawerPage`（側邊欄加上內容區）。
    這裡的 `token` 存的是 Auth0 access token，只當「已驗證」的旗標；實際送出的 header 由 `fetcher.ts` 每次請求前重新取得。
-6. `UserPage` 會依使用者在導覽列的選擇套用淺色／深色主題（`applyTheme(getStoredDark())`，未設定時為深色）。
+6. `UserPage` 會套用主題（`applyTheme(resolveTheme())`）：使用者在導覽列自選的主題優先，否則用 `VITE_DEFAULT_THEME`（沒設定時 `shadcn-dark`）。
 
 `DrawerPage` 內的路由：
 
@@ -81,6 +82,7 @@ index.html
 | `/admin/user`            | `user`         | 僅 `admin`，其他權限會被導向 `/home` |
 | `/admin/album`           | `album`        | 登入即可                             |
 | `/admin/editor`          | `editor`       | 登入即可                             |
+| `/admin/theme`           | `theme`        | 僅 `admin`，其他權限會被導向 `/home` |
 | 其他                     | `error`（404） | —                                    |
 
 > 權限檢查只存在前端畫面。後端 API 沒有驗證，詳見根目錄 [README 的已知限制](../../README.md#已知限制與安全注意事項)。
@@ -125,6 +127,26 @@ index.html
 4. 成功後顯示綠色 Alert。
 
 整個網站只儲存**一份**編輯內容（永遠只讀寫第一筆資料）。
+
+### theme
+
+主題管理頁（僅 `admin`），版面比照 daisyUI theme generator：
+
+| 欄位 | 檔案         | 內容                                                                                                                                            |
+| :--- | :----------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 左   | `list.tsx`   | 主題清單（自訂主題、內建主題），「新增主題」；有覆寫的標「已修改」，還沒存的標「未儲存」                                                        |
+| 中   | `editor.tsx` | 20 個顏色（點色塊開 `Popover`：取色器 + 可輸入任何 CSS 顏色，內建主題可還原單一顏色）、三種圓角、邊框粗細、深色                                 |
+| 右   | `preview/`   | 元件預覽（`React.lazy` 載入）：按鈕與標籤、表單、提示與狀態、色彩、彈出、資料（含圖表）、導覽、版面，幾乎涵蓋所有 shadcn 元件；一個區塊一個檔案 |
+
+- 修改先放在頁面狀態（drafts），只影響右側預覽（變數以 inline style 套在預覽外框上）。按「儲存」才寫進 `theme` collection（有資料用 `useUpdate`，沒有用 `useInsert`），並立即套用到全站；「捨棄變更」回到已儲存的狀態。離開頁面時未儲存的修改會遺失。
+- 「使用」把自己的後台切換成這個主題；「CSS」顯示轉換後的 shadcn 變數，可複製到其他專案；「還原預設」移除內建主題的覆寫，自訂主題則是「刪除」。都要按「儲存」才生效。
+- 新增主題會複製目前選取的主題，名稱只允許小寫英數與 `-`（會寫進 `data-theme`）。
+- 會 portal 到 `body` 的元件（Dialog、Sheet、Drawer、Popover、Tooltip、Select、DropdownMenu、Menubar…）吃不到預覽外框的變數，所以它們的 `*Content` 另外套上同一組 style 與 class（`preview/scope.tsx` 的 `useScope()`），且一律點了才開。新增彈出元件時記得套。
+- 各區塊不收 props，改參數時只有外框與彈出內容重新渲染，拖色票不會卡。
+- 不放 `Sidebar`（會寫 cookie、和後台側欄互相干擾）與 `Sonner`（全域通知沿用 `ActionType.Alert`）。
+- 預覽的已知落差：Tailwind 的 `dark:` 判斷的是祖先有沒有 `.dark`。在深色後台預覽淺色主題時，Input、outline / destructive Button 仍會套到 `dark:` 樣式（反之亦然），儲存後實際套用時沒有這個問題。
+- `VITE_DEFAULT_THEME` 設成自訂主題時，建置階段不知道它是深色，`dark` class 要等 API 回來才補上。
+- 參數與變數的對應見 [src/settings/README.md 的「主題」](../settings/README.md#主題daisyui-主題移植)。`color.ts` 負責把 `oklch()` 轉成取色器需要的 `#rrggbb`；用取色器選的新顏色直接存 hex。
 
 ### error
 

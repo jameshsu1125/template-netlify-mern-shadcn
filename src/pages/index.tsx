@@ -1,4 +1,5 @@
 import '@/settings/global.css';
+import { initThemeOverrides } from '@/settings/theme';
 import Fetcher, { contentType, formatType } from 'lesca-fetcher';
 import ReactDOM from 'react-dom/client';
 import App from './app';
@@ -11,6 +12,9 @@ Fetcher.install({
   contentType: contentType.JSON,
   formatType: formatType.JSON,
 });
+
+// 先套用上次快取的自訂主題，App 載入後再由 useThemes 向後端更新
+initThemeOverrides();
 
 if (import.meta.env.VITE_MOCKING === 'true') {
   import('@/mocks/browser').then((e) => {

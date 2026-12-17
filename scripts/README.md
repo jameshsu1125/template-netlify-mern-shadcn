@@ -2,11 +2,12 @@
 
 這個資料夾放 `npm run` 指令呼叫的 Node.js 腳本（ES Module）。
 
-| 檔案 | 對應指令 | 說明 |
-| :-- | :-- | :-- |
-| `dev.js` | `npm run dev` | 依序啟動 Netlify 本機伺服器與 Vite |
-| `deploy.js` | `npm run deploy` | 互動式部署選單 |
-| `misc.js` | — | 部署腳本使用的共用函式 |
+| 檔案              | 對應指令         | 說明                                                                                                                                                              |
+| :---------------- | :--------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dev.js`          | `npm run dev`    | 依序啟動 Netlify 本機伺服器與 Vite                                                                                                                                |
+| `deploy.js`       | `npm run deploy` | 互動式部署選單                                                                                                                                                    |
+| `misc.js`         | —                | 部署腳本使用的共用函式                                                                                                                                            |
+| `daisy-themes.js` | —（手動執行）    | 把 daisyUI 主題轉成 shadcn 變數，產生 `src/settings/themes.css`、`themes.json`（用法見 [src/settings/README.md](../src/settings/README.md#主題daisyui-主題移植)） |
 
 ## dev.js：開發伺服器
 
@@ -30,11 +31,11 @@
 
 執行 `npm run deploy` 後會跳出選單：
 
-| 選項 | 實際執行 | 結果 |
-| :-- | :-- | :-- |
-| `gh-pages` | `npx gh-pages -d dist` | 把 `dist/` 推到 `gh-pages` 分支，然後開啟 `VITE_URL` |
-| `netlify-draft` | `netlify deploy --dir=dist --json` | 建立預覽部署，開啟預覽網址 |
-| `netlify-prod` | `netlify deploy --prod --dir=dist --json` | 部署到正式網址，開啟網址 |
+| 選項            | 實際執行                                  | 結果                                                 |
+| :-------------- | :---------------------------------------- | :--------------------------------------------------- |
+| `gh-pages`      | `npx gh-pages -d dist`                    | 把 `dist/` 推到 `gh-pages` 分支，然後開啟 `VITE_URL` |
+| `netlify-draft` | `netlify deploy --dir=dist --json`        | 建立預覽部署，開啟預覽網址                           |
+| `netlify-prod`  | `netlify deploy --prod --dir=dist --json` | 部署到正式網址，開啟網址                             |
 
 注意事項：
 
@@ -46,10 +47,10 @@
 
 ## misc.js：共用函式
 
-| 函式 | 說明 |
-| :-- | :-- |
-| `openUrl(hostname, url)` | 在終端機印出網址並用 `open` 指令在瀏覽器開啟；`url` 為空時什麼都不做。`open` 是 macOS 指令，Windows 或 Linux 需要改成 `start`／`xdg-open` |
-| `deployToNetlify(options)` | 執行 `netlify deploy <options> --json`，解析輸出的 JSON，並開啟 `deploy_url`（或 `ssl_url`、`url`） |
+| 函式                       | 說明                                                                                                                                      |
+| :------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
+| `openUrl(hostname, url)`   | 在終端機印出網址並用 `open` 指令在瀏覽器開啟；`url` 為空時什麼都不做。`open` 是 macOS 指令，Windows 或 Linux 需要改成 `start`／`xdg-open` |
+| `deployToNetlify(options)` | 執行 `netlify deploy <options> --json`，解析輸出的 JSON，並開啟 `deploy_url`（或 `ssl_url`、`url`）                                       |
 
 ## 使用到的套件
 

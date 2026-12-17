@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Context } from '@/settings/constant';
 import { UserType } from '@/settings/type';
+import { PaletteIcon } from 'lucide-react';
 import { memo, useContext } from 'react';
 import { BiSolidPhotoAlbum } from 'react-icons/bi';
 import { IoDocumentTextSharp } from 'react-icons/io5';
@@ -23,9 +24,10 @@ const TOOLS: TItem[] = [
   { to: '/editor', label: 'Editor', icon: <IoDocumentTextSharp /> },
 ];
 
-// index 0 是使用者資料表，改由「管理」區塊顯示（僅 admin）
+// index 0 是使用者資料表、theme 是主題管理頁的資料，都改由「管理」區塊顯示（僅 admin）
+const MANAGED_COLLECTIONS = ['theme'];
 const COLLECTIONS: TItem[] = SETTING.mongodb
-  .filter((_, index) => index !== 0)
+  .filter(({ collection }, index) => index !== 0 && !MANAGED_COLLECTIONS.includes(collection))
   .map(({ collection }) => ({ to: `/${collection}`, label: collection, icon: <RiDatabaseLine /> }));
 
 const MainBar = memo(() => {
@@ -64,6 +66,7 @@ const MainBar = memo(() => {
             label: '使用者列表',
             icon: <PiUserListFill />,
           },
+          { to: '/theme', label: '主題管理', icon: <PaletteIcon /> },
         ])}
     </div>
   );

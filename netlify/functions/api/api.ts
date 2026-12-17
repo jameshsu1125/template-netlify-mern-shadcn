@@ -1,19 +1,20 @@
 import bodyParser from 'body-parser';
-import cloudinary from 'cloudinary';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import express, { Router } from 'express';
 import serverless from 'serverless-http';
 import { REST_PATH } from '../../../src/settings/config';
 import { limit, messages } from '../config';
-import { guard, guardCollection, type IAuthedRequest } from './auth';
+import { THEME_COLLECTION, guard, guardCollection, type IAuthedRequest } from './auth';
+import models from '../models';
+import mongoose from 'mongoose';
 import connect from './connect';
 import deleteOne from './delete';
 import insert, { insertMany } from './insert';
 import select from './select';
 import update from './update';
 import BunnyCDN from 'lesca-node-bunnycdn';
-import { CloudinaryUploadedResult, TUploadRespond } from '../../../setting/type';
+import { TUploadRespond } from '../../../setting/type';
 
 dotenv.config({ path: `.env.${process.env.NODE_ENV}` });
 const app = express();
@@ -22,22 +23,12 @@ app.use(bodyParser.json({ limit }));
 app.use(bodyParser.urlencoded({ extended: true, limit }));
 app.use(express.json({ limit }));
 
-cloudinary.v2.config({
-  cloud_name: process.env.CLOUDINARY_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-  secure: true,
-});
-
 const bunnyCdnConfig = {
   password: process.env.BUNNY_PASSWORD || 'unset',
   storageZone: process.env.BUNNY_STORAGE_ZONE || 'demo',
   folderName: process.env.BUNNY_FOLDER_NAME || '',
   region: process.env.BUNNY_REGION || 'SG',
 };
-
-const storageType: 'cloudinary' | 'bunnycdn' =
-  process.env.CLOUD_STORAGE_TYPE === 'cloudinary' ? 'cloudinary' : 'bunnycdn';
 
 app.use(cors({ origin: '*' }));
 app.use(express.json());
@@ -112,6 +103,34 @@ router.get(`/${REST_PATH.connect}`, async (_, res) => {
   res.status(200).json(respond);
 });
 
+/**
+ * public: the saved theme overrides, so the visitor site (no login) can apply them too.
+ * returns only the theme document ({ _id, data }), nothing from other collections.
+ */
+router.get(`/${REST_PATH.themes}`, async (_, res) => {
+  const connection = await connect();
+  if (!connection.res) {
+    res
+      .status(200)
+      .json({ res: false, msg: messages.connectError, collection: THEME_COLLECTION, data: [] });
+    return;
+  }
+  try {
+    const model = models[THEME_COLLECTION] as typeof mongoose.Model;
+    const doc = await model.findOne({}, '_id data').lean();
+    res.status(200).json({
+      res: true,
+      msg: messages.selectSuccess,
+      collection: THEME_COLLECTION,
+      data: doc ? [doc] : [],
+    });
+  } catch {
+    res
+      .status(200)
+      .json({ res: false, msg: messages.selectError, collection: THEME_COLLECTION, data: [] });
+  }
+});
+
 // every route below this line requires a verified Auth0 access token
 router.use(guard);
 
@@ -153,156 +172,90 @@ router.post(`/${REST_PATH.upload}`, async (req, res) => {
       return;
     }
 
-    if (storageType === 'cloudinary') {
-      const folder = `${process.env.CLOUDINARY_BASE_FOLDER}${req.body.folder ? `/${req.body.folder}` : ''}`;
-      cloudinary.v2.uploader.upload(base64Image, { folder }, (error, result) => {
-        if (error) res.status(200).json({ res: false, msg: error });
-        else res.status(200).json({ res: true, msg: messages.updateSuccess, data: result });
-      });
-    } else {
-      const folder = req.body.folder || '';
-      const result = await BunnyCDN.upload({
-        format: 'jpeg',
-        buffer: Buffer.from(base64Image.split(',')[1], 'base64'),
-        folder,
-        ...bunnyCdnConfig,
-      });
+    const folder = req.body.folder || '';
+    const result = await BunnyCDN.upload({
+      format: 'jpeg',
+      buffer: Buffer.from(base64Image.split(',')[1], 'base64'),
+      folder,
+      ...bunnyCdnConfig,
+    });
 
-      const public_id = result.url?.split('/').pop() || '';
-      const data: CloudinaryUploadedResult = {
-        public_id,
-        version: 0,
-        signature: '',
-        width: 0,
-        height: 0,
-        format: public_id.split('.').pop() || 'jpeg',
-        resource_type: 'image',
-        created_at: '',
-        tags: [],
-        pages: 0,
-        bytes: 0,
-        type: 'image',
-        etag: '',
-        placeholder: false,
-        url: result.url || '',
-        secure_url: result.url || '',
-        access_control: [],
-        original_filename: public_id,
-        moderation: [],
-        access_mode: '',
-        context: {},
-        metadata: {},
-        colors: [],
-      };
-      res.status(200).json({ res: true, msg: messages.uploadSuccess, data });
-    }
+    // public_id is only the file name here; search returns the full storage path to delete with
+    const public_id = result.url?.split('/').pop() || '';
+    const data: TUploadRespond = {
+      access_control: null,
+      access_mode: '',
+      aspect_ratio: 0,
+      asset_id: '',
+      backup_bytes: 0,
+      bytes: 0,
+      created_at: '',
+      created_by: { access_key: '' },
+      etag: '',
+      filename: public_id,
+      folder,
+      format: public_id.split('.').pop() || 'jpeg',
+      height: 0,
+      pixels: 0,
+      public_id,
+      resource_type: 'file',
+      secure_url: result.url || '',
+      status: 'available',
+      type: 'file',
+      uploaded_at: '',
+      uploaded_by: { access_key: '' },
+      url: result.url || '',
+      version: 0,
+      width: 0,
+    };
+    res.status(200).json({ res: true, msg: messages.uploadSuccess, data });
   } catch (error) {
     res.status(200).json({ res: false, msg: messages.uploadError, error });
   }
 });
 
-/** cloudinary full folder path; '*' and empty mean the base folder */
-const cloudinaryPath = (folder?: string) => {
-  const base = process.env.CLOUDINARY_BASE_FOLDER || '';
-  if (!folder || folder === '*') return base;
-  return base ? `${base}/${folder}` : folder;
-};
-
-/** a folder entry shaped like a listed file, so both storages answer search the same way */
-const toFolderItem = (name: string, public_id: string, folder: string): TUploadRespond => ({
-  access_control: null,
-  access_mode: '',
-  aspect_ratio: 0,
-  asset_id: '',
-  backup_bytes: 0,
-  bytes: 0,
-  created_at: '',
-  created_by: { access_key: '' },
-  etag: '',
-  filename: name,
-  folder,
-  format: '',
-  height: 0,
-  pixels: 0,
-  public_id,
-  resource_type: 'folder',
-  secure_url: '',
-  status: 'available',
-  type: 'folder',
-  uploaded_at: '',
-  uploaded_by: { access_key: '' },
-  url: '',
-  version: 0,
-  width: 0,
-});
-
 router.post(`/${REST_PATH.search}`, async (req, res) => {
   try {
-    if (storageType === 'cloudinary') {
-      const path = cloudinaryPath(req.body.folder);
-      const parent = req.body.folder && req.body.folder !== '*' ? req.body.folder : '';
-      Promise.all([
-        cloudinary.v2.search.expression(`folder="${path}"`).execute(),
-        // sub folders are optional: a failure here must not hide the files
-        (path ? cloudinary.v2.api.sub_folders(path) : cloudinary.v2.api.root_folders()).catch(
-          () => ({ folders: [] as { name: string; path: string }[] }),
-        ),
-      ])
-        .then(([result, sub]) => {
-          const folders = (sub.folders as { name: string; path: string }[]).map((item) =>
-            toFolderItem(item.name, `${item.path}/`, parent),
-          );
-          res.status(200).json({
-            res: true,
-            msg: messages.searchSuccess,
-            data: [...folders, ...result.resources],
-          });
-        })
-        .catch(() => {
-          res.status(200).json({ res: false, msg: messages.searchError });
-        });
-    } else {
-      const currentFolder = req.body.folder === '*' ? '' : req.body.folder;
-      const result = await BunnyCDN.list({
-        folder: currentFolder,
-        configOverrides: bunnyCdnConfig,
+    const currentFolder = req.body.folder === '*' ? '' : req.body.folder;
+    const result = await BunnyCDN.list({
+      folder: currentFolder,
+      configOverrides: bunnyCdnConfig,
+    });
+    const files = result.files
+      ?.map((item) => {
+        const resources: TUploadRespond = {
+          access_control: null,
+          access_mode: '',
+          aspect_ratio: 0,
+          asset_id: '',
+          backup_bytes: 0,
+          bytes: item.Length,
+          created_at: item.DateCreated,
+          created_by: { access_key: item.Guid },
+          etag: item.Checksum,
+          filename: item.ObjectName,
+          folder: item.Path.replace(`/${bunnyCdnConfig.storageZone}/`, '').replace(/\/$/, ''),
+          format: item.ContentType.split('/')[1] || '',
+          height: 0,
+          pixels: 0,
+          // the full storage path, so delete can address this object without guessing a folder
+          public_id: bunnyStoragePath(item.Path, item.ObjectName, item.IsDirectory),
+          resource_type: item.IsDirectory ? 'folder' : 'file',
+          secure_url: item.Url,
+          status: 'available',
+          type: item.IsDirectory ? 'folder' : 'file',
+          uploaded_at: item.DateCreated,
+          uploaded_by: { access_key: '' },
+          url: item.Url,
+          version: 0,
+          width: 0,
+        };
+        return resources;
+      })
+      .sort((a) => {
+        return a.resource_type === 'folder' ? -1 : 1;
       });
-      const files = result.files
-        ?.map((item) => {
-          const resources: TUploadRespond = {
-            access_control: null,
-            access_mode: '',
-            aspect_ratio: 0,
-            asset_id: '',
-            backup_bytes: 0,
-            bytes: item.Length,
-            created_at: item.DateCreated,
-            created_by: { access_key: item.Guid },
-            etag: item.Checksum,
-            filename: item.ObjectName,
-            folder: item.Path.replace(`/${bunnyCdnConfig.storageZone}/`, '').replace(/\/$/, ''),
-            format: item.ContentType.split('/')[1] || '',
-            height: 0,
-            pixels: 0,
-            // the full storage path, so delete can address this object without guessing a folder
-            public_id: bunnyStoragePath(item.Path, item.ObjectName, item.IsDirectory),
-            resource_type: item.IsDirectory ? 'folder' : 'file',
-            secure_url: item.Url,
-            status: 'available',
-            type: item.IsDirectory ? 'folder' : 'file',
-            uploaded_at: item.DateCreated,
-            uploaded_by: { access_key: '' },
-            url: item.Url,
-            version: 0,
-            width: 0,
-          };
-          return resources;
-        })
-        .sort((a) => {
-          return a.resource_type === 'folder' ? -1 : 1;
-        });
-      res.status(200).json({ res: true, msg: messages.searchSuccess, data: files });
-    }
+    res.status(200).json({ res: true, msg: messages.searchSuccess, data: files });
   } catch (error) {
     res.status(200).json({ res: false, msg: messages.searchError, error });
   }
@@ -310,22 +263,14 @@ router.post(`/${REST_PATH.search}`, async (req, res) => {
 
 router.post(`/${REST_PATH.remove}`, async (req, res) => {
   try {
-    if (storageType === 'cloudinary') {
-      cloudinary.v2.uploader.destroy(req.body.public_id, (error: any, result: any) => {
-        if (error) res.status(200).json({ res: false, msg: messages.removeError });
-        else res.status(200).json({ res: true, msg: messages.removeSuccess, data: result });
-      });
-    } else {
-      const path = toBunnyPath(req.body.public_id);
-      if (!path) {
-        res.status(400).json({ res: false, msg: messages.removeInvalidTarget });
-        return;
-      }
-      const result = await removeFromBunny(path);
-      if (result.res)
-        res.status(200).json({ res: true, msg: messages.removeSuccess, data: result });
-      else res.status(200).json({ res: false, msg: messages.removeError, data: result });
+    const path = toBunnyPath(req.body.public_id);
+    if (!path) {
+      res.status(400).json({ res: false, msg: messages.removeInvalidTarget });
+      return;
     }
+    const result = await removeFromBunny(path);
+    if (result.res) res.status(200).json({ res: true, msg: messages.removeSuccess, data: result });
+    else res.status(200).json({ res: false, msg: messages.removeError, data: result });
   } catch (error) {
     res.status(200).json({ res: false, msg: messages.removeError, error });
   }
@@ -333,28 +278,21 @@ router.post(`/${REST_PATH.remove}`, async (req, res) => {
 
 router.post(`/${REST_PATH.removeMany}`, async (req, res) => {
   try {
-    if (storageType === 'cloudinary') {
-      cloudinary.v2.api.delete_resources(req.body.public_ids, (error, result) => {
-        if (error) res.status(200).json({ res: false, msg: messages.removeError });
-        else res.status(200).json({ res: true, msg: messages.removeSuccess, data: result });
-      });
-    } else {
-      const ids: unknown[] = Array.isArray(req.body.public_ids) ? req.body.public_ids : [];
-      const paths = ids.map(toBunnyPath);
-      // every target is validated before anything is deleted, so one bad value cannot
-      // leave the album half removed
-      if (paths.length === 0 || paths.some((item) => item === null)) {
-        res.status(400).json({ res: false, msg: messages.removeInvalidTarget });
-        return;
-      }
-      const results = await Promise.all(paths.map((item) => removeFromBunny(item as string)));
-      const allRemoved = results.every((item) => item.res);
-      res.status(200).json({
-        res: allRemoved,
-        msg: allRemoved ? messages.removeSuccess : messages.removeError,
-        data: results,
-      });
+    const ids: unknown[] = Array.isArray(req.body.public_ids) ? req.body.public_ids : [];
+    const paths = ids.map(toBunnyPath);
+    // every target is validated before anything is deleted, so one bad value cannot
+    // leave the album half removed
+    if (paths.length === 0 || paths.some((item) => item === null)) {
+      res.status(400).json({ res: false, msg: messages.removeInvalidTarget });
+      return;
     }
+    const results = await Promise.all(paths.map((item) => removeFromBunny(item as string)));
+    const allRemoved = results.every((item) => item.res);
+    res.status(200).json({
+      res: allRemoved,
+      msg: allRemoved ? messages.removeSuccess : messages.removeError,
+      data: results,
+    });
   } catch (error) {
     res.status(200).json({ res: false, msg: messages.removeError, error });
   }

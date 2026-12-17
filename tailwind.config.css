@@ -9,8 +9,26 @@
   --color-demo: #000;
 }
 
-:root {
+/* shadcn 預設淺色；[data-theme] 給主題選單的色票預覽用 */
+:root,
+[data-theme='shadcn'] {
+  color-scheme: light;
   --radius: 0.625rem;
+  /* 主題編輯器可調的參數（daisyUI 的 radius-field / radius-selector / border），預設維持 shadcn 原樣 */
+  --field-radius: calc(var(--radius) - 2px);
+  --selector-radius: 9999px;
+  --border-width: 1px;
+  /* daisyUI 的 neutral（tooltip）與 accent（Toggle 按下狀態）；shadcn 預設沿用原本的顏色 */
+  --neutral: var(--foreground);
+  --neutral-foreground: var(--background);
+  --tertiary: var(--accent);
+  --tertiary-foreground: var(--accent-foreground);
+  /* 圖表色（shadcn 預設值） */
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -47,7 +65,25 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-.dark {
+.dark,
+[data-theme='shadcn-dark'] {
+  color-scheme: dark;
+  --radius: 0.625rem;
+  /* 主題編輯器可調的參數（daisyUI 的 radius-field / radius-selector / border），預設維持 shadcn 原樣 */
+  --field-radius: calc(var(--radius) - 2px);
+  --selector-radius: 9999px;
+  --border-width: 1px;
+  /* daisyUI 的 neutral（tooltip）與 accent（Toggle 按下狀態）；shadcn 預設沿用原本的顏色 */
+  --neutral: var(--foreground);
+  --neutral-foreground: var(--background);
+  --tertiary: var(--accent);
+  --tertiary-foreground: var(--accent-foreground);
+  /* 圖表色（shadcn 預設值） */
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -84,6 +120,19 @@
 }
 
 @theme inline {
+  /* border / border-b… 的預設粗細跟著主題的 --border-width */
+  --default-border-width: var(--border-width);
+  --radius-field: var(--field-radius);
+  --radius-selector: var(--selector-radius);
+  --color-neutral: var(--neutral);
+  --color-neutral-foreground: var(--neutral-foreground);
+  --color-tertiary: var(--tertiary);
+  --color-tertiary-foreground: var(--tertiary-foreground);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

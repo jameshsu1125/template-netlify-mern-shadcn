@@ -4,7 +4,7 @@ import useConnect from '@/hooks/useConnect';
 import useLogin from '@/hooks/useLogin';
 import { Context } from '@/settings/constant';
 import { setTokenGetter } from '@/settings/fetcher';
-import { applyTheme, getStoredDark } from '@/settings/theme';
+import { applyTheme, resolveTheme } from '@/settings/theme';
 import { ActionType } from '@/settings/type';
 import { useAuth0 } from '@auth0/auth0-react';
 import { lazy, memo, Suspense, useCallback, useContext, useEffect, useState } from 'react';
@@ -15,6 +15,7 @@ import Error from './error';
 import Home from './home';
 import Login from './login';
 import LoginFailed from './login/failed';
+import ThemePage from './theme';
 import User from './user';
 
 const DrawerPage = memo(() => {
@@ -36,6 +37,7 @@ const DrawerPage = memo(() => {
         <Route path='/user' element={<User />} />
         <Route path='/album' element={<Album />} />
         <Route path='/editor' element={<Editor />} />
+        <Route path='/theme' element={<ThemePage />} />
         <Route path='*' element={ComponentLoader()} />
       </Routes>
     </Drawer>
@@ -48,9 +50,9 @@ const UserPage = memo(() => {
   const [failure, setFailure] = useState<string | undefined>();
   const { user, getAccessTokenSilently, loginWithRedirect } = useAuth0();
 
-  // 後台主題：讀取使用者在導覽列切換的淺色 / 深色偏好（未設定時為深色）
+  // 後台主題：導覽列自選的主題 > VITE_DEFAULT_THEME
   useEffect(() => {
-    applyTheme(getStoredDark());
+    applyTheme(resolveTheme());
   }, []);
 
   // registered before any request so every call carries a fresh access token

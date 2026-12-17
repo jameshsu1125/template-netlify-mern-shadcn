@@ -15,7 +15,7 @@ export const messages = {
   updateNotFound: 'No matching document to update.',
   invalidId: 'Invalid _id.',
   invalidPayload: 'Update payload must be a plain object of field values.',
-  // cloudinary image
+  // image storage (BunnyCDN)
   uploadError: 'Upload failed',
   uploadSuccess: 'Upload successful',
   searchError: 'Search image failed',
