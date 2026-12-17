@@ -50,10 +50,10 @@ import Drawer from '@/components/drawer';
 
 側邊欄最上方：
 
-| 區塊         | 說明                                                                                                                      |
-| :----------- | :------------------------------------------------------------------------------------------------------------------------ |
-| 左：標題     | 顯示 `VITE_TITLE`，點擊回到首頁                                                                                           |
-| 右：主題切換 | 太陽／月亮按鈕，在淺色與深色間切換（`<html class="dark">`），狀態用 `lesca-local-storage` 存在 `theme` 鍵，未設定時為深色 |
+| 區塊         | 說明                                                                                                                                                                                          |
+| :----------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 左：標題     | 顯示 `VITE_TITLE`，點擊回到首頁                                                                                                                                                               |
+| 右：主題切換 | 調色盤按鈕開 `DropdownMenu`，分 shadcn／daisyUI 淺色／daisyUI 深色三組，每項有色票；選擇後存進 `lesca-local-storage` 的 `theme` 鍵，未選過時用 `VITE_DEFAULT_THEME`（沒設定時 `shadcn-dark`） |
 
 `NavBarMobile` 是手機版的精簡列：開啟側邊欄的按鈕（`useSidebar().toggleSidebar`）加上標題。
 
@@ -88,4 +88,4 @@ import Drawer from '@/components/drawer';
 
 - `SidebarProvider` 會寫入 `sidebar_state` cookie。shadcn 原本的 `Ctrl/⌘ + B` 快捷鍵已在 `ui/sidebar.tsx` 移除，因為它會和編輯器的粗體快捷鍵衝突，且桌面版收合後沒有按鈕可以打開。
 - 必須在 `BrowserRouter` 與 `Context.Provider` 內使用，並且需要 Auth0 Provider（`UserBar` 呼叫 `useAuth0`）。
-- 主題只有淺色／深色兩種，色彩變數在根目錄 `tailwind.config.css` 的 `:root` 與 `.dark`；切換邏輯在 `src/settings/theme.ts`。
+- 主題共 37 套（shadcn 2 套 + daisyUI 35 套），切換邏輯在 `src/settings/theme.ts`，說明見 [src/settings/README.md](../../settings/README.md#主題daisyui-主題移植)。

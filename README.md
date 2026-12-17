@@ -163,21 +163,21 @@ npm run dev
 
 前端變數必須以 `VITE_` 開頭，才會被 Vite 打包進瀏覽器端程式碼。
 
-| 變數                       | 說明                                                        |
-| :------------------------- | :---------------------------------------------------------- |
-| `VITE_TITLE`               | 網站標題，同時顯示在後台導覽列與 HTML `<title>`             |
-| `VITE_SUBSCRIPTION`        | 網站描述，用於 `og:description`                             |
-| `VITE_URL`                 | 網站網址，用於 `og:url`，也是 gh-pages 部署後自動開啟的網址 |
-| `VITE_FACEBOOK_ID`         | Facebook App ID，用於 `fb:app_id`                           |
-| `VITE_DEFAULT_THEME`       | 前台預設主題：`light` 或 `dark`（寫進 `<html class>`）      |
-| `VITE_404_CONTACT_ADDRESS` | 404 頁面「Contact support」連結使用的 email                 |
-| `VITE_MOCKING`             | 填 `true` 時啟用 MSW，由瀏覽器端攔截 API                    |
-| `VITE_API_PATH`            | 正式環境的 API 位址，不填則使用 `./api`                     |
-| `VITE_API_PATH_DEV`        | 本機開發（hostname 為 `localhost`）的 API 位址              |
-| `VITE_AUTH0_DOMAIN`        | Auth0 網域                                                  |
-| `VITE_AUTH0_CLIENT_ID`     | 正式環境使用的 Auth0 Client ID                              |
-| `VITE_AUTH0_CLIENT_ID_DEV` | 本機開發使用的 Auth0 Client ID                              |
-| `VITE_AUTH0_AUDIENCE`      | Auth0 API 的 Identifier，必須與後端 `AUTH0_AUDIENCE` 一致   |
+| 變數                       | 說明                                                                                                                   |
+| :------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
+| `VITE_TITLE`               | 網站標題，同時顯示在後台導覽列與 HTML `<title>`                                                                        |
+| `VITE_SUBSCRIPTION`        | 網站描述，用於 `og:description`                                                                                        |
+| `VITE_URL`                 | 網站網址，用於 `og:url`，也是 gh-pages 部署後自動開啟的網址                                                            |
+| `VITE_FACEBOOK_ID`         | Facebook App ID，用於 `fb:app_id`                                                                                      |
+| `VITE_DEFAULT_THEME`       | 前台預設主題：`shadcn`、`shadcn-dark` 或任一 daisyUI 主題名稱（寫進 `<html data-theme>`，深色主題另加 `class="dark"`） |
+| `VITE_404_CONTACT_ADDRESS` | 404 頁面「Contact support」連結使用的 email                                                                            |
+| `VITE_MOCKING`             | 填 `true` 時啟用 MSW，由瀏覽器端攔截 API                                                                               |
+| `VITE_API_PATH`            | 正式環境的 API 位址，不填則使用 `./api`                                                                                |
+| `VITE_API_PATH_DEV`        | 本機開發（hostname 為 `localhost`）的 API 位址                                                                         |
+| `VITE_AUTH0_DOMAIN`        | Auth0 網域                                                                                                             |
+| `VITE_AUTH0_CLIENT_ID`     | 正式環境使用的 Auth0 Client ID                                                                                         |
+| `VITE_AUTH0_CLIENT_ID_DEV` | 本機開發使用的 Auth0 Client ID                                                                                         |
+| `VITE_AUTH0_AUDIENCE`      | Auth0 API 的 Identifier，必須與後端 `AUTH0_AUDIENCE` 一致                                                              |
 
 > 請不要把真實的金鑰、密碼提交到版本庫。`.env.local` 已列在 `.gitignore`。
 
@@ -252,7 +252,7 @@ exports.onExecutePostLogin = async (event, api) => {
 | `vite.config.ts`      | Vite 設定：根目錄為 `src/pages`、輸出到 `dist`、`@` 別名、`/api` 代理到 `localhost:8888`、注入 HTML 變數 |
 | `netlify.toml`        | Netlify 設定：Functions 打包方式、`/api/*` 轉發規則、CORS header                                         |
 | `public/_redirects`   | 靜態站轉發：`/api/*` 轉到 Functions，`/admin`、`/album` 回到 `index.html`                                |
-| `tailwind.config.css` | Tailwind 4 與 shadcn 的淺色／深色色彩變數                                                                |
+| `tailwind.config.css` | Tailwind 4 與 shadcn 的淺色／深色色彩變數；daisyUI 35 套主題在 `src/settings/themes.css`                 |
 | `components.json`     | shadcn CLI 設定：元件產生到 `src/components/ui/`，`cn()` 在 `src/lib/utils.ts`                           |
 | `AGENTS.md`           | 給 AI coding agent 讀的專案指引（人類不需要閱讀）                                                        |
 

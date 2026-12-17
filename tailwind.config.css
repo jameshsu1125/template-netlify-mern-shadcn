@@ -9,7 +9,10 @@
   --color-demo: #000;
 }
 
-:root {
+/* shadcn 預設淺色；[data-theme] 給主題選單的色票預覽用 */
+:root,
+[data-theme='shadcn'] {
+  color-scheme: light;
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -47,7 +50,10 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-.dark {
+.dark,
+[data-theme='shadcn-dark'] {
+  color-scheme: dark;
+  --radius: 0.625rem;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);

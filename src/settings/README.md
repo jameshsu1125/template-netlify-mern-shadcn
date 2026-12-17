@@ -13,7 +13,9 @@
 | `fetcher.ts`    | `post` / `get` 包裝層。每次請求前用 Auth0 的 `getAccessTokenSilently()` 更新 `Authorization` header，hooks 一律透過它呼叫 API |
 | `config.less`   | Less 斷點變數 `@SM`（768px）、`@MD`（1024px）、`@LG`（1280px），給 `.less` 檔 `@import`                                       |
 | `global.css`    | 全域樣式，並載入 `tailwind.config.css`（Tailwind 與 shadcn 色彩變數）                                                         |
-| `theme.ts`      | 淺色／深色主題切換（`applyTheme`、`getStoredDark`、`setStoredDark`）                                                          |
+| `theme.ts`      | 主題切換（`applyTheme`、`getStoredTheme`、`setStoredTheme`），見下方「主題」                                                  |
+| `themes.css`    | daisyUI 35 套主題轉成的 shadcn 變數（自動產生）                                                                               |
+| `themes.json`   | 主題名稱與淺色／深色清單                                                                                                      |
 
 ## 全域狀態
 
@@ -126,6 +128,47 @@ const Demo = () => {
 ## 樣式
 
 - `global.css` 會載入 `tailwind.config.css`，裡面是 Tailwind 4 與 shadcn 的淺色（`:root`）／深色（`.dark`）色彩變數。
-- `theme.ts`：淺色／深色切換。`applyTheme(dark)` 切換 `<html>` 的 `dark` class；`getStoredDark()` / `setStoredDark()` 讀寫 `lesca-local-storage` 的 `theme` 鍵（`{ checked: true }` 為深色，未設定時預設深色）。
+- 主題切換見下方「主題」。
 - `config.less` 提供斷點變數 `@SM`、`@MD`、`@LG`，在 `.less` 檔以 `@import url('.../config.less')` 引用，`src/pages/user/index.less` 是範例。
 - vite 設定了 Less 全域變數 `mainColor`。
+
+### 主題（daisyUI 主題移植）
+
+後台導覽列右上的「調色盤」選單可切換 37 套主題：shadcn 預設的 `shadcn`（淺色）、`shadcn-dark`，加上 daisyUI 5.8.3 的全部 35 套（`cupcake`、`dracula`、`cyberpunk`…）。
+
+- 運作方式：主題 = `<html data-theme="名稱">`，每套主題是一組 shadcn CSS 變數；深色主題另加 `class="dark"`，讓 `dark:` 變體與 `prose-invert` 生效。元件不用改，只要用語意色（`bg-primary`、`text-muted-foreground`…）就會跟著換。
+- `data-theme` 也可以加在任何元素上，只換那一塊的配色（選單裡的色票就是這樣做的）。
+- `themes.css`：35 套 daisyUI 主題轉成的變數，**自動產生，不要手改**。必須在 `tailwind.config.css` 之後載入（`global.css` 的順序），否則會被 `.dark` 蓋掉。
+- `themes.json`：主題名稱與 `scheme`（`light` / `dark`）清單，`theme.ts` 與 `vite.config.ts` 都會讀。
+- `theme.ts`：`THEMES` / `DEFAULT_THEMES` / `DAISY_THEMES` 清單；`applyTheme(name)` 設定 `data-theme` 與 `dark` class；`getStoredTheme()` / `setStoredTheme(name)` 讀寫 `lesca-local-storage` 的 `theme` 鍵（`{ name }`）。使用者在導覽列選過的主題優先，沒選過就用 `VITE_DEFAULT_THEME`（沒設定時 `shadcn-dark`），與前台一致；舊版的 `{ checked }` 格式視同沒選過。
+
+daisyUI 變數對應到 shadcn 變數的規則：
+
+| shadcn 變數                                    | daisyUI 來源                                                           |
+| :--------------------------------------------- | :--------------------------------------------------------------------- |
+| `background`、`card`、`popover`                | `base-100`                                                             |
+| `foreground`（含各 `*-foreground`）            | `base-content`                                                         |
+| `primary` / `secondary`                        | `primary` / `secondary`（含 `-content`）                               |
+| `muted`、`sidebar`                             | `base-200`                                                             |
+| `muted-foreground`                             | `base-content` 65% 混入 `base-100`                                     |
+| `accent`（hover / 選取底色）、`sidebar-accent` | `base-content` 10% 混入底色（不用 daisy 的 accent，避免 hover 太搶眼） |
+| `destructive`、`success`、`warning`、`info`    | `error`、`success`、`warning`、`info`                                  |
+| `border` / `input`                             | `base-content` 15% / 22% 混入 `base-100`                               |
+| `ring`、`sidebar-primary`                      | `primary`                                                              |
+| `radius`                                       | `radius-box`                                                           |
+
+daisyUI 的 `accent`、`neutral`、`--border`（邊框粗細）、`--depth`、`--noise`、`--size-*` 沒有對應，未使用。
+
+更新 daisyUI 主題（版本號會寫進 `themes.css` 檔頭）：
+
+```bash
+mkdir -p /tmp/daisy && cd /tmp/daisy && npm pack daisyui@latest && tar xzf daisyui-*.tgz
+```
+
+```bash
+node scripts/daisy-themes.js /tmp/daisy/package/theme src/settings <版本> && npx prettier --write src/settings/themes.css
+```
+
+要加自訂主題：在 `tailwind.config.css` 加 `[data-theme='x']` 區塊（不要寫進產生檔），再加到 `theme.ts` 的 `DEFAULT_THEMES`。
+
+主題增減後，記得同步 `src/pages/.env.defaults` 裡 `VITE_DEFAULT_THEME` 上方的主題名稱清單。

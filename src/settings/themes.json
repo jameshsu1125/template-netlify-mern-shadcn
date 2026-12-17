@@ -1,0 +1,142 @@
+[
+  {
+    "name": "abyss",
+    "scheme": "dark"
+  },
+  {
+    "name": "acid",
+    "scheme": "light"
+  },
+  {
+    "name": "aqua",
+    "scheme": "dark"
+  },
+  {
+    "name": "autumn",
+    "scheme": "light"
+  },
+  {
+    "name": "black",
+    "scheme": "dark"
+  },
+  {
+    "name": "bumblebee",
+    "scheme": "light"
+  },
+  {
+    "name": "business",
+    "scheme": "dark"
+  },
+  {
+    "name": "caramellatte",
+    "scheme": "light"
+  },
+  {
+    "name": "cmyk",
+    "scheme": "light"
+  },
+  {
+    "name": "coffee",
+    "scheme": "dark"
+  },
+  {
+    "name": "corporate",
+    "scheme": "light"
+  },
+  {
+    "name": "cupcake",
+    "scheme": "light"
+  },
+  {
+    "name": "cyberpunk",
+    "scheme": "light"
+  },
+  {
+    "name": "dark",
+    "scheme": "dark"
+  },
+  {
+    "name": "dim",
+    "scheme": "dark"
+  },
+  {
+    "name": "dracula",
+    "scheme": "dark"
+  },
+  {
+    "name": "emerald",
+    "scheme": "light"
+  },
+  {
+    "name": "fantasy",
+    "scheme": "light"
+  },
+  {
+    "name": "forest",
+    "scheme": "dark"
+  },
+  {
+    "name": "garden",
+    "scheme": "light"
+  },
+  {
+    "name": "halloween",
+    "scheme": "dark"
+  },
+  {
+    "name": "lemonade",
+    "scheme": "light"
+  },
+  {
+    "name": "light",
+    "scheme": "light"
+  },
+  {
+    "name": "lofi",
+    "scheme": "light"
+  },
+  {
+    "name": "luxury",
+    "scheme": "dark"
+  },
+  {
+    "name": "night",
+    "scheme": "dark"
+  },
+  {
+    "name": "nord",
+    "scheme": "light"
+  },
+  {
+    "name": "pastel",
+    "scheme": "light"
+  },
+  {
+    "name": "retro",
+    "scheme": "light"
+  },
+  {
+    "name": "silk",
+    "scheme": "light"
+  },
+  {
+    "name": "sunset",
+    "scheme": "dark"
+  },
+  {
+    "name": "synthwave",
+    "scheme": "dark"
+  },
+  {
+    "name": "valentine",
+    "scheme": "light"
+  },
+  {
+    "name": "winter",
+    "scheme": "light"
+  },
+  {
+    "name": "wireframe",
+    "scheme": "light"
+  }
+]
