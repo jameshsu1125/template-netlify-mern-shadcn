@@ -7,7 +7,7 @@ export const REST_PATH = {
   insertMany: 'insertMany',
   delete: 'delete',
   update: 'update',
-  // cloudinary images
+  // images (BunnyCDN)
   upload: 'upload',
   search: 'search',
   remove: 'remove',

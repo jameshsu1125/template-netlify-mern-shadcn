@@ -73,21 +73,16 @@ serverless-http → Express → router.post('/select')
 
 ### 圖片
 
-| 方法與路徑             | 請求內容                                             | 說明                                                                                                                                                                      |
-| :--------------------- | :--------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `POST /api/upload`     | `{ image, folder? }`，`image` 是含前綴的 Base64 字串 | 不轉檔：BunnyCDN 以 `jpeg` 上傳，Cloudinary 直接上傳原 Base64，回傳 `data`（Cloudinary 模式是 Cloudinary 的回應，BunnyCDN 模式是補齊欄位後的相同結構）                    |
-| `POST /api/search`     | `{ folder }`                                         | 列出資料夾內容，`'*'` 代表根目錄，資料夾排在前面（`resource_type: 'folder'`、`public_id` 結尾 `/`）。Cloudinary 模式另呼叫 `api.sub_folders` 併入子資料夾，失敗時只回檔案 |
-| `POST /api/remove`     | `{ public_id }`                                      | 刪除單一檔案或資料夾                                                                                                                                                      |
-| `POST /api/removeMany` | `{ public_ids: [...] }`                              | 刪除多個檔案                                                                                                                                                              |
+| 方法與路徑             | 請求內容                                             | 說明                                                                                                                            |
+| :--------------------- | :--------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
+| `POST /api/upload`     | `{ image, folder? }`，`image` 是含前綴的 Base64 字串 | 不轉檔：解出 Base64 後以 `jpeg` 上傳到 BunnyCDN，回傳 `data`（`TUploadRespond`，`public_id` 只是檔名，不能拿去刪除）            |
+| `POST /api/search`     | `{ folder }`                                         | 列出資料夾內容，`'*'` 代表根目錄，資料夾排在前面（`resource_type: 'folder'`、`public_id` 結尾 `/`）；`public_id` 是完整儲存路徑 |
+| `POST /api/remove`     | `{ public_id }`                                      | 刪除單一檔案或資料夾                                                                                                            |
+| `POST /api/removeMany` | `{ public_ids: [...] }`                              | 刪除多個檔案                                                                                                                    |
 
-圖片儲存位置由 `CLOUD_STORAGE_TYPE` 決定：
+圖片一律存在 BunnyCDN Storage，需要的環境變數：`BUNNY_PASSWORD`、`BUNNY_STORAGE_ZONE`、`BUNNY_FOLDER_NAME`、`BUNNY_REGION`。
 
-| 值           | 儲存位置                                               | 需要的環境變數                                                                             |
-| :----------- | :----------------------------------------------------- | :----------------------------------------------------------------------------------------- |
-| `cloudinary` | Cloudinary，圖片放在 `CLOUDINARY_BASE_FOLDER/<folder>` | `CLOUDINARY_NAME`、`CLOUDINARY_API_KEY`、`CLOUDINARY_API_SECRET`、`CLOUDINARY_BASE_FOLDER` |
-| 其他或不填   | BunnyCDN Storage                                       | `BUNNY_PASSWORD`、`BUNNY_STORAGE_ZONE`、`BUNNY_FOLDER_NAME`、`BUNNY_REGION`                |
-
-兩種模式回傳的資料欄位結構一致（`TUploadRespond`），前端不需要區分。BunnyCDN 模式下，很多欄位（例如 `width`、`height`）沒有實際值，會填 `0`，相簿元件會在瀏覽器端自行載入圖片取得尺寸。
+回傳的資料欄位結構是 `TUploadRespond`。很多欄位（例如 `width`、`height`）沒有實際值，會填 `0`，相簿元件會在瀏覽器端自行載入圖片取得尺寸。
 
 ## 驗證邏輯（`api/auth.ts`）
 
@@ -195,4 +190,3 @@ Model 使用 `versionKey: false`，文件不會有 `__v` 欄位。
 - **BunnyCDN 刪除已改為自行呼叫 Storage API**：套件的 `deleteFile` 只取第一層資料夾且不補 `BUNNY_FOLDER_NAME`，所以後端不再使用它。`remove` / `removeMany` 先以 `toBunnyPath` 驗證目標（拒絕空值、`/`、`..`、根資料夾本身），`removeMany` 會先驗證全部再刪除；資料夾以結尾 `/` 判斷。已實測根目錄檔案、子資料夾檔案、資料夾皆可刪除。
 - `AMIN_EMAIL` 比對與 `findOne({ email })` 都是**區分大小寫**的。
 - 新增使用者沒有後端的 email 重複檢查，重複判斷只做在前端 `pages/user/add.tsx`。
-- `Cloudinary` 的 `remove` 與 `removeMany` 沒有檢查路徑是否在 `CLOUDINARY_BASE_FOLDER` 之內。

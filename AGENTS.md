@@ -31,7 +31,7 @@
 
 ## 1. 專案概覽
 
-Vite + React 19 + TypeScript 前端，搭配 Netlify Functions（Express + serverless-http）後端與 MongoDB（mongoose）的後台管理模板。Auth0 登入，Cloudinary 或 BunnyCDN 儲存圖片，Tiptap 富文字編輯。
+Vite + React 19 + TypeScript 前端，搭配 Netlify Functions（Express + serverless-http）後端與 MongoDB（mongoose）的後台管理模板。Auth0 登入，BunnyCDN 儲存圖片（不再支援 Cloudinary），Tiptap 富文字編輯。
 
 | 領域    | 技術                                                                                  |
 | :------ | :------------------------------------------------------------------------------------ |
@@ -42,7 +42,7 @@ Vite + React 19 + TypeScript 前端，搭配 Netlify Functions（Express + serve
 | 登入    | `@auth0/auth0-react`（前台不用）；後端以 `jose` 驗證 Auth0 access token               |
 | API     | 前端 `lesca-fetcher`；後端 Express 5 + `serverless-http`，部署成單一 Netlify Function |
 | 資料庫  | MongoDB + mongoose 9（model 由 `setting/index.ts` 自動產生）                          |
-| 圖片    | Cloudinary 或 BunnyCDN（`lesca-node-bunnycdn`），後端不轉檔                           |
+| 圖片    | BunnyCDN（`lesca-node-bunnycdn`），後端不轉檔                                         |
 | Mock    | `msw` 3 + `@faker-js/faker`                                                           |
 | 其他    | `lesca-react-capture-button`（選圖壓縮）、`lesca-local-storage`                       |
 | 部署    | Netlify（`netlify-cli`）、`gh-pages`（只有靜態前端，沒有 API）                        |
@@ -221,20 +221,18 @@ Vite + React 19 + TypeScript 前端，搭配 Netlify Functions（Express + serve
 
 ### 後端變數
 
-| 變數                                                                                          | 必填            | 說明                                                                                                              |
-| :-------------------------------------------------------------------------------------------- | :-------------- | :---------------------------------------------------------------------------------------------------------------- |
-| `URI`                                                                                         | 是              | MongoDB 連線字串前半段。後端把 `URI` 與 `DATABASE` **直接相接**，所以 `URI` 結尾要有 `/`                          |
-| `DATABASE`                                                                                    | 是              | 資料庫名稱                                                                                                        |
-| `AMIN_EMAIL`                                                                                  | 是              | 超級管理員 email。**名稱拼成 `AMIN`（少了 D），是程式碼實際名稱，不要「修正」**，除非同時改完所有用到的地方與文件 |
-| `AUTH0_DOMAIN`                                                                                | 是              | Auth0 tenant 網域（不含 `https://`），用來組 issuer 與 JWKS 網址                                                  |
-| `AUTH0_AUDIENCE`                                                                              | 是              | Auth0 API Identifier，必須與 `VITE_AUTH0_AUDIENCE` 一致                                                           |
-| `AUTH0_CLAIMS_NAMESPACE`                                                                      | 否              | 自訂 claim 命名空間，預設 `https://template-netlify-mern/`                                                        |
-| `CLOUD_STORAGE_TYPE`                                                                          | 否              | `cloudinary` 使用 Cloudinary，其他值或不填使用 BunnyCDN                                                           |
-| `CLOUDINARY_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` / `CLOUDINARY_BASE_FOLDER` | Cloudinary 模式 | Cloudinary 設定                                                                                                   |
-| `BUNNY_PASSWORD`                                                                              | BunnyCDN 模式   | Storage Zone 密碼，預設 `unset`                                                                                   |
-| `BUNNY_STORAGE_ZONE`                                                                          | BunnyCDN 模式   | Storage Zone 名稱，預設 `demo`                                                                                    |
-| `BUNNY_FOLDER_NAME`                                                                           | 否              | 根資料夾，預設空                                                                                                  |
-| `BUNNY_REGION`                                                                                | 否              | 區域代碼，預設 `SG`                                                                                               |
+| 變數                     | 必填       | 說明                                                                                                              |
+| :----------------------- | :--------- | :---------------------------------------------------------------------------------------------------------------- |
+| `URI`                    | 是         | MongoDB 連線字串前半段。後端把 `URI` 與 `DATABASE` **直接相接**，所以 `URI` 結尾要有 `/`                          |
+| `DATABASE`               | 是         | 資料庫名稱                                                                                                        |
+| `AMIN_EMAIL`             | 是         | 超級管理員 email。**名稱拼成 `AMIN`（少了 D），是程式碼實際名稱，不要「修正」**，除非同時改完所有用到的地方與文件 |
+| `AUTH0_DOMAIN`           | 是         | Auth0 tenant 網域（不含 `https://`），用來組 issuer 與 JWKS 網址                                                  |
+| `AUTH0_AUDIENCE`         | 是         | Auth0 API Identifier，必須與 `VITE_AUTH0_AUDIENCE` 一致                                                           |
+| `AUTH0_CLAIMS_NAMESPACE` | 否         | 自訂 claim 命名空間，預設 `https://template-netlify-mern/`                                                        |
+| `BUNNY_PASSWORD`         | 使用相簿時 | Storage Zone 密碼，預設 `unset`                                                                                   |
+| `BUNNY_STORAGE_ZONE`     | 使用相簿時 | Storage Zone 名稱，預設 `demo`                                                                                    |
+| `BUNNY_FOLDER_NAME`      | 否         | 根資料夾，預設空                                                                                                  |
+| `BUNNY_REGION`           | 否         | 區域代碼，預設 `SG`                                                                                               |
 
 ### 前端變數
 
@@ -541,9 +539,8 @@ Props：`mode?: 'manage' | 'picker'`（預設 `manage`；`picker` 給編輯器 M
 
 注意：
 
-- 傳給刪除 API 的識別值：勾選框 `pixels === 0` 用 `secure_url` 否則 `public_id`（`removeKey`）；詳細面板固定 `public_id`；資料夾用 `public_id`（結尾 `/`）。BunnyCDN 的 `search` 回傳完整儲存路徑當 `public_id`，後端用 `toBunnyPath` 驗證後直接打 Storage API。`upload` 回傳的 `public_id` 只是檔名，不可拿去刪。
-- **Cloudinary 模式不能刪資料夾**（後端 `remove` 用 `uploader.destroy`）；按了會顯示後端的失敗訊息。
-- 後端不轉檔：BunnyCDN 模式以 `jpeg` 上傳，Cloudinary 模式直接上傳前端送來的 Base64。
+- 傳給刪除 API 的識別值：勾選框 `pixels === 0` 用 `secure_url` 否則 `public_id`（`removeKey`）；詳細面板固定 `public_id`；資料夾用 `public_id`（結尾 `/`）。`search` 回傳完整儲存路徑當 `public_id`，後端用 `toBunnyPath` 驗證後直接打 Storage API。`upload` 回傳的 `public_id` 只是檔名，不可拿去刪。
+- 後端不轉檔：解出 Base64 後以 `jpeg` 上傳到 BunnyCDN。
 - 確認框（`AlertDialog`）、新資料夾（`Dialog`）由 Radix portal 到 body，疊在全域 Modal 之上；上傳佇列用 `createPortal` 掛到 body，`z-[60]` + `pointer-events-auto` + `data-keep-modal`（見 8.3）。
 - 不再使用 `Tab`、`Confirm`、`lesca-react-capture-button`。
 
@@ -631,24 +628,24 @@ const [respond, run] = useXxx(); // readonly [state, fetch]
 
 **路由註冊順序有語意**：`GET /connect` 註冊在 `router.use(guard)` **之前**，所以是唯一的公開路由；之後的每條路由都必須帶有效的 Auth0 access token。新增公開路由就放在 `guard` 之前，其餘放之後。連線由 `guard` 統一處理，個別路由不必再 `await connect()`。
 
-| 方法與路徑             | 請求                                  | 成功回應                                                            | 處理檔             |
-| :--------------------- | :------------------------------------ | :------------------------------------------------------------------ | :----------------- |
-| `POST /api/login`      | 無（身分來自 access token）           | `{ res: true, type, email }`                                        | `api.ts`           |
-| `GET /api/connect`     | —                                     | `{ res, msg }`                                                      | `connect.ts`       |
-| `POST /api/select`     | `{ collection }`                      | `{ res, msg, collection, data }`                                    | `select.ts`        |
-| `POST /api/insert`     | `{ collection, data }`                | 同上，`data: [新文件]`                                              | `insert.ts`        |
-| `POST /api/insertMany` | `{ collection, data: [...] }`         | 同上                                                                | `insert.ts`        |
-| `POST /api/update`     | `{ collection, data: { _id, data } }` | `{ res, msg, collection }`                                          | `update.ts`        |
-| `POST /api/delete`     | `{ collection, data: { _id } }`       | `{ res, msg, collection }`                                          | `delete.ts`        |
-| `POST /api/upload`     | `{ image, folder? }`（Base64 含前綴） | `data` 為 `TUploadRespond`                                          | `api.ts`（不轉檔） |
-| `POST /api/search`     | `{ folder }`                          | 資料夾內容（`'*'` 為根，資料夾排前；Cloudinary 併入 `sub_folders`） | `api.ts`           |
-| `POST /api/remove`     | `{ public_id }`                       | —                                                                   | `api.ts`           |
-| `POST /api/removeMany` | `{ public_ids: [] }`                  | —                                                                   | `api.ts`           |
+| 方法與路徑             | 請求                                  | 成功回應                                                         | 處理檔             |
+| :--------------------- | :------------------------------------ | :--------------------------------------------------------------- | :----------------- |
+| `POST /api/login`      | 無（身分來自 access token）           | `{ res: true, type, email }`                                     | `api.ts`           |
+| `GET /api/connect`     | —                                     | `{ res, msg }`                                                   | `connect.ts`       |
+| `POST /api/select`     | `{ collection }`                      | `{ res, msg, collection, data }`                                 | `select.ts`        |
+| `POST /api/insert`     | `{ collection, data }`                | 同上，`data: [新文件]`                                           | `insert.ts`        |
+| `POST /api/insertMany` | `{ collection, data: [...] }`         | 同上                                                             | `insert.ts`        |
+| `POST /api/update`     | `{ collection, data: { _id, data } }` | `{ res, msg, collection }`                                       | `update.ts`        |
+| `POST /api/delete`     | `{ collection, data: { _id } }`       | `{ res, msg, collection }`                                       | `delete.ts`        |
+| `POST /api/upload`     | `{ image, folder? }`（Base64 含前綴） | `data` 為 `TUploadRespond`                                       | `api.ts`（不轉檔） |
+| `POST /api/search`     | `{ folder }`                          | 資料夾內容（`'*'` 為根，資料夾排前；`public_id` 為完整儲存路徑） | `api.ts`           |
+| `POST /api/remove`     | `{ public_id }`                       | —                                                                | `api.ts`           |
+| `POST /api/removeMany` | `{ public_ids: [] }`                  | —                                                                | `api.ts`           |
 
 - 驗證由 `api/auth.ts` 的 `guard` 處理，collection 檢查由 `guardCollection` 處理（只掛在資料庫路由上）。
 - 狀態碼：`401`（無 header / token 無效 / 無 email claim）、`403`（email 未驗證 / 權限不足）、`400`（collection 不在白名單）、`503`（資料庫連不上）、`500`（伺服器缺 `AUTH0_DOMAIN` 或 `AUTH0_AUDIENCE`）。業務邏輯成功與失敗仍是 `200` + `res`。
 - 請求大小上限 `limit = '10mb'`（`netlify/functions/config.ts`）；回應訊息文字集中在同檔的 `messages`。
-- 圖片儲存由 `CLOUD_STORAGE_TYPE` 決定（`cloudinary` 或 BunnyCDN）；兩種模式回傳結構一致（`TUploadRespond`）。BunnyCDN 模式很多欄位（`width`、`height`…）填 `0`，相簿元件會在瀏覽器端自行量測。
+- 圖片一律存在 BunnyCDN（`BUNNY_*` 變數），`upload` / `search` 回傳 `TUploadRespond`。很多欄位（`width`、`height`…）填 `0`，相簿元件會在瀏覽器端自行量測。
 
 ### 10.3 驗證邏輯（`api/auth.ts`）
 
@@ -694,7 +691,6 @@ const [respond, run] = useXxx(); // readonly [state, fetch]
 - **`GET /api/connect` 公開**，會洩漏資料庫狀態。
 - **圖片路由只檢查登入，不分權限**，任何已驗證使用者都能上傳 / 刪除。
 - **`email_verified` 必須為 `true`**：這是防止他人用第二個 connection 註冊同一 email 冒充管理員的關鍵檢查，但 email 未驗證的管理員會被鎖在外面。
-- Cloudinary 的 `remove` / `removeMany` 未檢查路徑是否在 `CLOUDINARY_BASE_FOLDER` 內。
 
 ## 11. 資料表定義（`setting/`）
 
@@ -711,7 +707,7 @@ export const SETTING = {
 
 - 欄位設定：`type`（`IType.String | Number | Boolean | Date | Array | Object`）、`required`、`default`（`'Date.now()'` 字串代表當下時間）。
 - 型別推導：`TType`（所有 collection 聯集）、`TType<'user'>`（指定 collection）。`collection` 名稱被限制成字面值，拼錯會報錯。
-- 其他匯出：`IRespond`、`TUploadResult`（`setting/index.ts`）；`IType`、`TUploadRespond`、`UploadBunnyCDNRespond`、`CloudinaryUploadedResult`（`setting/type.ts`）。
+- 其他匯出：`IRespond`、`TUploadResult`（`setting/index.ts`）；`IType`、`TUploadRespond`、`UploadBunnyCDNRespond`（`setting/type.ts`）。
 - ⚠ **`SETTING.mongodb[0]` 是使用者資料表**：登入、`user` 頁、導覽列「使用者列表」都用 index 0。**不要調換順序**；新 collection 加在後面。`MainBar` 的 COLLECTION LIST 略過 index 0。
 - 修改既有欄位**不會**遷移資料庫已有的資料。
 - `insert` / `update` 不驗證欄位名稱是否在 schema 內，多餘欄位會被 mongoose strict 模式忽略。
@@ -845,7 +841,7 @@ skill 與本專案衝突時，**以本檔為準**：
 2. **已修正**：上傳路由的 `console.log(folder)` 除錯殘留已不存在。
 3. **已修正**：`remove` / `removeMany` 的 `catch` 改用 `removeError`，不再顯示 `Upload failed`。
 4. **已修正**：兩份 `.env.defaults` 已補齊所有程式碼使用的變數，`vite-env.d.ts` 也補上 `VITE_API_PATH_DEV`、`VITE_AUTH0_CLIENT_ID_DEV`。新增變數時請四處同步（見 5 章）。
-5. **`Cloudinary` 的 `remove` / `removeMany`** 沒有檢查路徑是否在 `CLOUDINARY_BASE_FOLDER` 之內。
+5. **已移除**：Cloudinary 支援（`cloudinary` 套件、`CLOUD_STORAGE_TYPE`、`CLOUDINARY_*` 變數、`CloudinaryUploadedResult`）已全部刪除，圖片一律使用 BunnyCDN。`docs/superpowers/` 內的舊計畫與 `deno.lock` 仍保留歷史紀錄，不代表現況。
 6. **`models.ts` 不支援 `IType.Array` / `IType.Object`**（退回 `String`），且 `default` 為 `0` / `false` 會被忽略。
 7. **`mocks/handlers.ts` 的 `connect` handler** 回傳欄位與真實 API 不符。
 8. **已修正**：`Tab` 改用 shadcn `Tabs`，不再共用 radio `name`，同畫面可放多組。

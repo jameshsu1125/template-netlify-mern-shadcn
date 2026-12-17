@@ -259,7 +259,7 @@ export default function Demo() {
 
 ## 圖片（相簿）
 
-圖片儲存位置由後端環境變數 `CLOUD_STORAGE_TYPE` 決定（Cloudinary 或 BunnyCDN），前端 hook 的用法相同。
+圖片一律儲存在 BunnyCDN（後端環境變數 `BUNNY_*`）。
 
 ### useUpload
 
@@ -328,9 +328,9 @@ const [respond, remove] = useRemove();
 remove({ public_id: 'banner/photo' });
 ```
 
-| 項目                 | 說明                                                                                                                                                 |
-| :------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `run({ public_id })` | Cloudinary 模式傳 `public_id`；BunnyCDN 模式後端把這個值當作檔案路徑（`href`）。相簿元件實際傳入的值見 [album 的說明](../components/album/README.md) |
+| 項目                 | 說明                                                                                                                               |
+| :------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
+| `run({ public_id })` | 後端把這個值當作儲存路徑或 CDN 網址（以 `toBunnyPath` 驗證）。相簿元件實際傳入的值見 [album 的說明](../components/album/README.md) |
 
 ### useRemoveMany
 

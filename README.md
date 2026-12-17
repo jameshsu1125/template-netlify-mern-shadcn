@@ -54,7 +54,7 @@
 | :----------- | :--------------------------------------------------------------------------------- | :------------------------------------------------------------------------- |
 | Auth0 登入   | 後台使用 Auth0 登入，後端以 JWKS 驗證 Auth0 access token，再比對使用者清單決定權限 | `src/pages/login`、`src/pages/router.tsx`、`netlify/functions/api/auth.ts` |
 | 使用者管理   | 管理員可新增、刪除使用者並指定權限（僅 `admin` 可進入）                            | `src/pages/user`                                                           |
-| 相簿         | 瀏覽、上傳、複製網址、刪除圖片與資料夾，支援 Cloudinary 與 BunnyCDN                | `src/components/album`                                                     |
+| 相簿         | 瀏覽、上傳、複製網址、刪除圖片與資料夾，儲存在 BunnyCDN                            | `src/components/album`                                                     |
 | 富文字編輯器 | 以 Tiptap 編輯內容，可從相簿插入圖片，內容存進 MongoDB                             | `src/pages/editor`、`src/components/tiptab`                                |
 | 全域提示元件 | Loading、Alert、Modal，透過全域狀態在任何地方呼叫                                  | `src/components/loadingProcess` 等                                         |
 | API Mock     | 以 MSW 在瀏覽器端攔截 API，沒有後端也能開發                                        | `src/mocks`                                                                |
@@ -76,21 +76,21 @@ Vite + React 19（src/）
                                     ▼
                          Express（netlify/functions/api/api.ts）
                            ├─ MongoDB（mongoose）：select / insert / update / delete
-                           └─ 圖片儲存：Cloudinary 或 BunnyCDN
+                           └─ 圖片儲存：BunnyCDN
 ```
 
 主要套件：
 
-| 用途     | 套件                                          |
-| :------- | :-------------------------------------------- |
-| 前端框架 | React 19、React Router 7                      |
-| 建置工具 | Vite、TypeScript                              |
-| 樣式     | Tailwind CSS 4 + shadcn/ui（Radix）、Less     |
-| 登入     | Auth0（`@auth0/auth0-react`）                 |
-| 富文字   | Tiptap 3                                      |
-| 後端     | Express、serverless-http、mongoose            |
-| 圖片     | Cloudinary、BunnyCDN（`lesca-node-bunnycdn`） |
-| API Mock | MSW、@faker-js/faker                          |
+| 用途     | 套件                                      |
+| :------- | :---------------------------------------- |
+| 前端框架 | React 19、React Router 7                  |
+| 建置工具 | Vite、TypeScript                          |
+| 樣式     | Tailwind CSS 4 + shadcn/ui（Radix）、Less |
+| 登入     | Auth0（`@auth0/auth0-react`）             |
+| 富文字   | Tiptap 3                                  |
+| 後端     | Express、serverless-http、mongoose        |
+| 圖片     | BunnyCDN（`lesca-node-bunnycdn`）         |
+| API Mock | MSW、@faker-js/faker                      |
 
 ## 快速開始
 
@@ -99,7 +99,7 @@ Vite + React 19（src/）
 - Node.js v18 以上。
 - 一個 MongoDB 連線（例如 MongoDB Atlas）。
 - 一個 Auth0 應用程式（Single Page Application）。
-- Cloudinary 或 BunnyCDN 帳號（只使用相簿功能時才需要）。
+- BunnyCDN Storage Zone（只使用相簿功能時才需要）。
 - 全域安裝 Netlify CLI：
 
   ```sh
@@ -144,23 +144,18 @@ npm run dev
 
 ### 後端：根目錄 `.env.local`
 
-| 變數                     |        必填        | 說明                                                                                                 |
-| :----------------------- | :----------------: | :--------------------------------------------------------------------------------------------------- |
-| `URI`                    |         是         | MongoDB 連線字串前半段。後端實際連線的是 `URI` 與 `DATABASE` 直接相接，所以 `URI` 結尾要包含 `/`     |
-| `DATABASE`               |         是         | 資料庫名稱                                                                                           |
-| `AMIN_EMAIL`             |         是         | 超級管理員的 email。拼字是 `AMIN`（少了 D），這是程式碼目前使用的名稱，請照寫                        |
-| `AUTH0_DOMAIN`           |         是         | Auth0 的 tenant 網域，不含 `https://`，例如 `your-tenant.us.auth0.com`。用來組出 issuer 與 JWKS 網址 |
-| `AUTH0_AUDIENCE`         |         是         | Auth0 API 的 Identifier，必須與前端 `VITE_AUTH0_AUDIENCE` 一致                                       |
-| `AUTH0_CLAIMS_NAMESPACE` |         否         | 自訂 claim 的命名空間，預設 `https://template-netlify-mern/`                                         |
-| `CLOUD_STORAGE_TYPE`     |         否         | 圖片儲存位置，填 `cloudinary` 使用 Cloudinary，其他值或不填則使用 BunnyCDN                           |
-| `CLOUDINARY_NAME`        | 使用 Cloudinary 時 | Cloudinary cloud name                                                                                |
-| `CLOUDINARY_API_KEY`     | 使用 Cloudinary 時 | Cloudinary API key                                                                                   |
-| `CLOUDINARY_API_SECRET`  | 使用 Cloudinary 時 | Cloudinary API secret                                                                                |
-| `CLOUDINARY_BASE_FOLDER` | 使用 Cloudinary 時 | 所有圖片存放的根資料夾                                                                               |
-| `BUNNY_PASSWORD`         |  使用 BunnyCDN 時  | Storage Zone 的存取密碼，預設 `unset`                                                                |
-| `BUNNY_STORAGE_ZONE`     |  使用 BunnyCDN 時  | Storage Zone 名稱，預設 `demo`                                                                       |
-| `BUNNY_FOLDER_NAME`      |         否         | 根資料夾名稱，預設為空                                                                               |
-| `BUNNY_REGION`           |         否         | 區域代碼，預設 `SG`                                                                                  |
+| 變數                     |    必填    | 說明                                                                                                 |
+| :----------------------- | :--------: | :--------------------------------------------------------------------------------------------------- |
+| `URI`                    |     是     | MongoDB 連線字串前半段。後端實際連線的是 `URI` 與 `DATABASE` 直接相接，所以 `URI` 結尾要包含 `/`     |
+| `DATABASE`               |     是     | 資料庫名稱                                                                                           |
+| `AMIN_EMAIL`             |     是     | 超級管理員的 email。拼字是 `AMIN`（少了 D），這是程式碼目前使用的名稱，請照寫                        |
+| `AUTH0_DOMAIN`           |     是     | Auth0 的 tenant 網域，不含 `https://`，例如 `your-tenant.us.auth0.com`。用來組出 issuer 與 JWKS 網址 |
+| `AUTH0_AUDIENCE`         |     是     | Auth0 API 的 Identifier，必須與前端 `VITE_AUTH0_AUDIENCE` 一致                                       |
+| `AUTH0_CLAIMS_NAMESPACE` |     否     | 自訂 claim 的命名空間，預設 `https://template-netlify-mern/`                                         |
+| `BUNNY_PASSWORD`         | 使用相簿時 | Storage Zone 的存取密碼，預設 `unset`                                                                |
+| `BUNNY_STORAGE_ZONE`     | 使用相簿時 | Storage Zone 名稱，預設 `demo`                                                                       |
+| `BUNNY_FOLDER_NAME`      |     否     | 根資料夾名稱，預設為空                                                                               |
+| `BUNNY_REGION`           |     否     | 區域代碼，預設 `SG`                                                                                  |
 
 > 兩份 `.env.defaults` 已列出所有程式碼使用的變數，複製成 `.env.local` 後填入實際值即可。
 
@@ -447,7 +442,6 @@ npm run deploy
 4. **`email_verified` 必須為 `true`。** 這是防止他人用第二個 connection 註冊同一個 email 冒充管理員的關鍵檢查；
    但也意味著 email 尚未驗證的管理員會被鎖在外面。
 5. **圖片路由只檢查登入，不分權限。** 任何已驗證的使用者都能上傳與刪除圖片。
-6. **Cloudinary 的 `remove` / `removeMany`** 沒有檢查路徑是否在 `CLOUDINARY_BASE_FOLDER` 之內。
 
 ## 常見問題
 
@@ -474,7 +468,7 @@ npm run deploy
 `vite-plugin-mkcert` 第一次執行時會安裝本機憑證，可能需要輸入電腦密碼；若仍有警告，重新啟動瀏覽器。
 
 **上傳圖片失敗？**
-確認 `CLOUD_STORAGE_TYPE` 與對應的 Cloudinary 或 BunnyCDN 變數都已設定。單次請求大小上限為 10 MB。
+確認 `BUNNY_PASSWORD`、`BUNNY_STORAGE_ZONE`（與需要時的 `BUNNY_FOLDER_NAME`、`BUNNY_REGION`）都已設定。單次請求大小上限為 10 MB。
 
 **沒有後端也想開發前端？**
 在 `src/pages/.env.local` 設定 `VITE_MOCKING=true`，並在 `src/mocks/handlers.ts` 補上需要的 handler。

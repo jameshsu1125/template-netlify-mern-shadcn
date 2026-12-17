@@ -6,10 +6,10 @@
 
 ## 檔案一覽
 
-| 檔案 | 說明 |
-| :-- | :-- |
+| 檔案       | 說明                                                                                    |
+| :--------- | :-------------------------------------------------------------------------------------- |
 | `index.ts` | `SETTING`（資料表定義）、由它推導出的 `TType`、API 回應型別 `IRespond`、`TUploadResult` |
-| `type.ts` | 欄位型別列舉 `IType`，以及圖片上傳相關的型別 |
+| `type.ts`  | 欄位型別列舉 `IType`，以及圖片上傳相關的型別                                            |
 
 ## 定義資料表
 
@@ -40,29 +40,29 @@ export const SETTING = {
 
 目前內建兩個 collection：
 
-| collection | 用途 | 欄位 |
-| :-- | :-- | :-- |
+| collection       | 用途             | 欄位                                             |
+| :--------------- | :--------------- | :----------------------------------------------- |
 | `user`（第一項） | 後台使用者與權限 | `userName`、`email`、`type`（權限）、`timestamp` |
-| `editor` | 富文字編輯器內容 | `html`、`timestamp` |
+| `editor`         | 富文字編輯器內容 | `html`、`timestamp`                              |
 
 ### 欄位設定
 
-| 屬性 | 說明 |
-| :-- | :-- |
-| `type` | 欄位型別，使用 `IType` 列舉，見下表 |
-| `required` | 設為 `true` 表示必填 |
-| `default` | 預設值。填 `'Date.now()'` 這個字串時，會在建立文件時代入當下時間 |
+| 屬性       | 說明                                                             |
+| :--------- | :--------------------------------------------------------------- |
+| `type`     | 欄位型別，使用 `IType` 列舉，見下表                              |
+| `required` | 設為 `true` 表示必填                                             |
+| `default`  | 預設值。填 `'Date.now()'` 這個字串時，會在建立文件時代入當下時間 |
 
 ### `IType` 列舉
 
-| 值 | 對應的 TypeScript 型別 | mongoose 型別 |
-| :-- | :-- | :-- |
-| `IType.String` | `string` | `String` |
-| `IType.Number` | `number` | `Number` |
-| `IType.Boolean` | `boolean` | `Boolean` |
-| `IType.Date` | `Date` | `Date` |
-| `IType.Array` | `unknown[]` | 後端尚未支援，會退回 `String` |
-| `IType.Object` | `Record<string, unknown>` | 後端尚未支援，會退回 `String` |
+| 值              | 對應的 TypeScript 型別    | mongoose 型別                 |
+| :-------------- | :------------------------ | :---------------------------- |
+| `IType.String`  | `string`                  | `String`                      |
+| `IType.Number`  | `number`                  | `Number`                      |
+| `IType.Boolean` | `boolean`                 | `Boolean`                     |
+| `IType.Date`    | `Date`                    | `Date`                        |
+| `IType.Array`   | `unknown[]`               | 後端尚未支援，會退回 `String` |
+| `IType.Object`  | `Record<string, unknown>` | 後端尚未支援，會退回 `String` |
 
 ## 型別推導
 
@@ -86,13 +86,12 @@ type Editor = TType<'editor'>;
 
 ### 其他匯出
 
-| 名稱 | 說明 |
-| :-- | :-- |
-| `IRespond` | 一般 API 回應：`{ res, msg, collection, data: TType[] }`（欄位皆唯讀） |
-| `TUploadResult` | 相簿 API 回應：`{ res, msg, collection, data: TUploadRespond[] }` |
-| `TUploadRespond`（`type.ts`） | 相簿中一個圖片或資料夾的資訊，欄位格式參考 Cloudinary |
-| `UploadBunnyCDNRespond`（`type.ts`） | BunnyCDN 儲存空間 API 原始回應的欄位 |
-| `CloudinaryUploadedResult`（`type.ts`） | Cloudinary 上傳完成的回應 |
+| 名稱                                 | 說明                                                                   |
+| :----------------------------------- | :--------------------------------------------------------------------- |
+| `IRespond`                           | 一般 API 回應：`{ res, msg, collection, data: TType[] }`（欄位皆唯讀） |
+| `TUploadResult`                      | 相簿 API 回應：`{ res, msg, collection, data: TUploadRespond[] }`      |
+| `TUploadRespond`（`type.ts`）        | 相簿中一個圖片或資料夾的資訊（`upload`、`search` 回傳的單筆格式）      |
+| `UploadBunnyCDNRespond`（`type.ts`） | BunnyCDN 儲存空間 API 原始回應的欄位                                   |
 
 ## 新增一個 collection
 
