@@ -132,16 +132,18 @@ index.html
 
 主題管理頁（僅 `admin`），版面比照 daisyUI theme generator：
 
-| 欄位 | 檔案          | 內容                                                                                                            |
-| :--- | :------------ | :-------------------------------------------------------------------------------------------------------------- |
-| 左   | `list.tsx`    | 主題清單（自訂主題、內建主題），「新增主題」；有覆寫的標「已修改」，還沒存的標「未儲存」                        |
-| 中   | `editor.tsx`  | 20 個顏色（點色塊開 `Popover`：取色器 + 可輸入任何 CSS 顏色，內建主題可還原單一顏色）、三種圓角、邊框粗細、深色 |
-| 右   | `preview.tsx` | 元件預覽：Card、Button、Input、Checkbox、Badge、Progress、Toggle、Alert、Tabs、Table                            |
+| 欄位 | 檔案         | 內容                                                                                                                                            |
+| :--- | :----------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 左   | `list.tsx`   | 主題清單（自訂主題、內建主題），「新增主題」；有覆寫的標「已修改」，還沒存的標「未儲存」                                                        |
+| 中   | `editor.tsx` | 20 個顏色（點色塊開 `Popover`：取色器 + 可輸入任何 CSS 顏色，內建主題可還原單一顏色）、三種圓角、邊框粗細、深色                                 |
+| 右   | `preview/`   | 元件預覽（`React.lazy` 載入）：按鈕與標籤、表單、提示與狀態、色彩、彈出、資料（含圖表）、導覽、版面，幾乎涵蓋所有 shadcn 元件；一個區塊一個檔案 |
 
 - 修改先放在頁面狀態（drafts），只影響右側預覽（變數以 inline style 套在預覽外框上）。按「儲存」才寫進 `theme` collection（有資料用 `useUpdate`，沒有用 `useInsert`），並立即套用到全站；「捨棄變更」回到已儲存的狀態。離開頁面時未儲存的修改會遺失。
 - 「使用」把自己的後台切換成這個主題；「CSS」顯示轉換後的 shadcn 變數，可複製到其他專案；「還原預設」移除內建主題的覆寫，自訂主題則是「刪除」。都要按「儲存」才生效。
 - 新增主題會複製目前選取的主題，名稱只允許小寫英數與 `-`（會寫進 `data-theme`）。
-- 預覽裡不放會 portal 到 `body` 的元件（Select、Tooltip…），因為它們吃不到預覽的變數。
+- 會 portal 到 `body` 的元件（Dialog、Sheet、Drawer、Popover、Tooltip、Select、DropdownMenu、Menubar…）吃不到預覽外框的變數，所以它們的 `*Content` 另外套上同一組 style 與 class（`preview/scope.tsx` 的 `useScope()`），且一律點了才開。新增彈出元件時記得套。
+- 各區塊不收 props，改參數時只有外框與彈出內容重新渲染，拖色票不會卡。
+- 不放 `Sidebar`（會寫 cookie、和後台側欄互相干擾）與 `Sonner`（全域通知沿用 `ActionType.Alert`）。
 - 預覽的已知落差：Tailwind 的 `dark:` 判斷的是祖先有沒有 `.dark`。在深色後台預覽淺色主題時，Input、outline / destructive Button 仍會套到 `dark:` 樣式（反之亦然），儲存後實際套用時沒有這個問題。
 - `VITE_DEFAULT_THEME` 設成自訂主題時，建置階段不知道它是深色，`dark` class 要等 API 回來才補上。
 - 參數與變數的對應見 [src/settings/README.md 的「主題」](../settings/README.md#主題daisyui-主題移植)。`color.ts` 負責把 `oklch()` 轉成取色器需要的 `#rrggbb`；用取色器選的新顏色直接存 hex。

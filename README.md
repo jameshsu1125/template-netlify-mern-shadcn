@@ -247,14 +247,14 @@ exports.onExecutePostLogin = async (event, api) => {
 
 其他重要檔案：
 
-| 檔案                  | 說明                                                                                                                                                                                                             |
-| :-------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `vite.config.ts`      | Vite 設定：根目錄為 `src/pages`、輸出到 `dist`、`@` 別名、`/api` 代理到 `localhost:8888`、注入 HTML 變數                                                                                                         |
-| `netlify.toml`        | Netlify 設定：Functions 打包方式、`/api/*` 轉發規則、CORS header                                                                                                                                                 |
-| `public/_redirects`   | 靜態站轉發：`/api/*` 轉到 Functions，`/admin`、`/album` 回到 `index.html`                                                                                                                                        |
-| `tailwind.config.css` | Tailwind 4 與 shadcn 的淺色／深色色彩變數，以及專案加的主題 token（`tertiary`、`neutral`、`rounded-field`、`rounded-selector`、邊框粗細）；daisyUI 35 套主題在 `src/settings/themes.css`，後台「主題管理」可修改 |
-| `components.json`     | shadcn CLI 設定：元件產生到 `src/components/ui/`，`cn()` 在 `src/lib/utils.ts`                                                                                                                                   |
-| `AGENTS.md`           | 給 AI coding agent 讀的專案指引（人類不需要閱讀）                                                                                                                                                                |
+| 檔案                  | 說明                                                                                                                                                                                                                                    |
+| :-------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vite.config.ts`      | Vite 設定：根目錄為 `src/pages`、輸出到 `dist`、`@` 別名、`/api` 代理到 `localhost:8888`、注入 HTML 變數                                                                                                                                |
+| `netlify.toml`        | Netlify 設定：Functions 打包方式、`/api/*` 轉發規則、CORS header                                                                                                                                                                        |
+| `public/_redirects`   | 靜態站轉發：`/api/*` 轉到 Functions，`/admin`、`/album` 回到 `index.html`                                                                                                                                                               |
+| `tailwind.config.css` | Tailwind 4 與 shadcn 的淺色／深色色彩變數，以及專案加的主題 token（`tertiary`、`neutral`、`rounded-field`、`rounded-selector`、邊框粗細、圖表色 `chart-1`～`5`）；daisyUI 35 套主題在 `src/settings/themes.css`，後台「主題管理」可修改 |
+| `components.json`     | shadcn CLI 設定：元件產生到 `src/components/ui/`，`cn()` 在 `src/lib/utils.ts`                                                                                                                                                          |
+| `AGENTS.md`           | 給 AI coding agent 讀的專案指引（人類不需要閱讀）                                                                                                                                                                                       |
 
 ## 運作方式
 

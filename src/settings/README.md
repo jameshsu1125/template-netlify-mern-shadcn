@@ -166,10 +166,11 @@ daisyUI 變數對應到 shadcn 變數的規則：
 | `field-radius`（Button、Input、Select、Toggle） | `radius-field`                                                         |
 | `selector-radius`（Badge；Checkbox 最多 4px）   | `radius-selector`                                                      |
 | `border-width`（所有 `border` / `border-b`…）   | `--border`                                                             |
+| `chart-1`～`chart-5`（圖表）                    | `primary`、`secondary`、`accent`、`info`、`warning`                    |
 
 daisyUI 的 `base-300`、`--depth`、`--noise`、`--size-*` 沒有對應，未使用（`base-300` 仍保留在參數裡，方便日後使用）。
 
-`tertiary`、`neutral`、`field-radius`、`selector-radius`、`border-width` 是專案加的變數，shadcn 預設值在 `tailwind.config.css`（維持 shadcn 原本的外觀），並在 `@theme inline` 對應成 `bg-tertiary`、`bg-neutral`、`rounded-field`、`rounded-selector`，以及 Tailwind 的 `--default-border-width`。
+`tertiary`、`neutral`、`field-radius`、`selector-radius`、`border-width`、`chart-1`～`chart-5` 是專案加的變數，shadcn 預設值在 `tailwind.config.css`（維持 shadcn 原本的外觀），並在 `@theme inline` 對應成 `bg-tertiary`、`bg-neutral`、`rounded-field`、`rounded-selector`，以及 Tailwind 的 `--default-border-width`。
 
 #### 主題管理（後台 `/admin/theme`）
 

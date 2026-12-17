@@ -1,5 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import useInsert from '@/hooks/useInsert';
 import useThemes from '@/hooks/useThemes';
@@ -17,12 +18,14 @@ import {
 } from '@/settings/theme';
 import { ActionType, AlertType, UserType } from '@/settings/type';
 import { BracesIcon, PaintbrushIcon, RotateCcwIcon, SaveIcon, Trash2Icon } from 'lucide-react';
-import { memo, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, memo, Suspense, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AddThemeDialog, CssDialog } from './dialogs';
 import Editor from './editor';
 import ThemeList from './list';
-import Preview from './preview';
+
+// 預覽含 recharts、日曆、輪播等較大的套件，延遲載入，避免打進後台主 bundle
+const Preview = lazy(() => import('./preview'));
 
 const THEME_COLLECTION = 'theme';
 
@@ -186,7 +189,7 @@ const ThemePage = memo(() => {
       </div>
 
       <div className='grid min-h-0 flex-1 gap-4 lg:grid-cols-[13rem_18rem_minmax(0,1fr)]'>
-        <div className='max-h-72 overflow-y-auto lg:max-h-none'>
+        <div className='relative max-h-72 overflow-y-auto lg:max-h-none'>
           <ThemeList
             custom={items.custom}
             builtin={items.builtin}
@@ -196,7 +199,7 @@ const ThemePage = memo(() => {
           />
         </div>
 
-        <div className='flex flex-col gap-4 lg:overflow-y-auto lg:pr-1'>
+        <div className='relative flex flex-col gap-4 lg:overflow-y-auto lg:pr-1'>
           <div className='flex flex-col gap-2'>
             <div className='flex items-center gap-2'>
               <h2 className='min-w-0 truncate text-lg font-semibold'>{current}</h2>
@@ -238,8 +241,11 @@ const ThemePage = memo(() => {
           <Editor params={params} original={original} onChange={onChange} />
         </div>
 
-        <div className='min-w-0 lg:overflow-y-auto'>
-          <Preview params={params} />
+        {/* relative：讓預覽裡絕對定位的隱藏元素（cmdk 的 label、sr-only…）以捲動區為基準，不會把整頁撐高 */}
+        <div className='relative min-w-0 lg:overflow-y-auto'>
+          <Suspense fallback={<Skeleton className='h-96 w-full rounded-xl' />}>
+            <Preview params={params} />
+          </Suspense>
         </div>
       </div>
 

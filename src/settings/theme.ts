@@ -1,5 +1,5 @@
 import Storage from 'lesca-local-storage';
-import { useSyncExternalStore } from 'react';
+import { CSSProperties, useSyncExternalStore } from 'react';
 import {
   COLOR_KEYS,
   TColorKey,
@@ -155,6 +155,12 @@ const buildThemes = (): TTheme[] => [
 ];
 
 // 選擇器重複兩次提高權重，確保蓋過 themes.css 與 tailwind.config.css（不受 <style> 載入順序影響）
+/** 把主題變數當 React inline style 用（只套在某個元素上，例如預覽、色票）；color-scheme 要寫成 colorScheme */
+export const themeToStyle = (theme: TThemeParams): CSSProperties => {
+  const { 'color-scheme': colorScheme, ...vars } = themeToVars(theme);
+  return { ...vars, colorScheme } as CSSProperties;
+};
+
 export const themeToCss = (theme: TTheme) =>
   varsToCss(`[data-theme='${theme.name}'][data-theme='${theme.name}']`, themeToVars(theme));
 

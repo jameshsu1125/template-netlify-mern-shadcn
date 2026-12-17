@@ -53,6 +53,12 @@ export const themeToVars = ({ scheme, colors: c, radius, border }) => {
     '--tertiary-foreground': c['accent-content'],
     '--neutral': c['neutral'],
     '--neutral-foreground': c['neutral-content'],
+    // 圖表（ChartContainer 的 color: 'var(--chart-1)'…）
+    '--chart-1': c['primary'],
+    '--chart-2': c['secondary'],
+    '--chart-3': c['accent'],
+    '--chart-4': c['info'],
+    '--chart-5': c['warning'],
     '--muted': c['base-200'],
     '--muted-foreground': mix(content, 65, base),
     '--accent': mix(content, 10, base),

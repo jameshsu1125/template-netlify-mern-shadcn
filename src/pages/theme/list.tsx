@@ -1,9 +1,8 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { TTheme } from '@/settings/theme';
-import { themeToVars } from '@/settings/themeMap';
+import { TTheme, themeToStyle } from '@/settings/theme';
 import { PlusIcon } from 'lucide-react';
-import { CSSProperties, memo } from 'react';
+import { memo } from 'react';
 
 type TItem = TTheme & { modified: boolean; unsaved: boolean };
 
@@ -19,7 +18,7 @@ type TProps = {
 const Swatch = ({ theme }: { theme: TTheme }) => (
   <span
     className='bg-background flex shrink-0 items-center gap-0.5 rounded-sm border p-1'
-    style={themeToVars(theme) as CSSProperties}
+    style={themeToStyle(theme)}
   >
     <span className='bg-primary size-2 rounded-full' />
     <span className='bg-secondary size-2 rounded-full' />
