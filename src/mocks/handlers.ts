@@ -12,6 +12,10 @@ export const handlers = [
       completed: faker.datatype.boolean(),
     });
   }),
+  // 沒有存過主題：回傳空陣列，前端維持內建主題
+  http.get(mergePath(REST_PATH.themes), () => {
+    return HttpResponse.json({ res: true, msg: 'mock', collection: 'theme', data: [] });
+  }),
   http.get('/api', () => {
     return new HttpResponse(null, {
       status: 404,

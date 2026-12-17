@@ -1,13 +1,16 @@
 /*
- * 由 daisyUI 5.8.3 的 35 套主題轉換成 shadcn 變數（自動產生，不要手改）。
+ * 由 daisyUI 5.8.3 的 35 套主題轉換成 shadcn 變數（scripts/daisy-themes.js 自動產生，不要手改）。
  * daisyUI © Pouya Saadeghi，MIT License：https://github.com/saadeghi/daisyui
- * 對應規則見 src/settings/README.md 的「主題」一節。
+ * 對應規則在 src/settings/themeMap.js，說明見 src/settings/README.md 的「主題」一節。
  * 必須在 tailwind.config.css 之後載入（global.css），才能蓋過 :root / .dark。
  */
 
 [data-theme='abyss'] {
   color-scheme: dark;
   --radius: 0.5rem;
+  --field-radius: 0.25rem;
+  --selector-radius: 2rem;
+  --border-width: 1px;
   --background: oklch(20% 0.08 209);
   --foreground: oklch(90% 0.076 70.697);
   --card: oklch(20% 0.08 209);
@@ -18,6 +21,10 @@
   --primary-foreground: oklch(50% 0.2653 125);
   --secondary: oklch(83.27% 0.0764 298.3);
   --secondary-foreground: oklch(43.27% 0.0764 298.3);
+  --tertiary: oklch(43% 0 0);
+  --tertiary-foreground: oklch(98% 0 0);
+  --neutral: oklch(30% 0.08 209);
+  --neutral-foreground: oklch(90% 0.076 70.697);
   --muted: oklch(15% 0.08 209);
   --muted-foreground: color-mix(in oklab, oklch(90% 0.076 70.697) 65%, oklch(20% 0.08 209));
   --accent: color-mix(in oklab, oklch(90% 0.076 70.697) 10%, oklch(20% 0.08 209));
@@ -46,6 +53,9 @@
 [data-theme='acid'] {
   color-scheme: light;
   --radius: 1rem;
+  --field-radius: 1rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(98% 0 0);
   --foreground: oklch(0% 0 0);
   --card: oklch(98% 0 0);
@@ -56,6 +66,10 @@
   --primary-foreground: oklch(14.38% 0.071 330.759);
   --secondary: oklch(73.37% 0.224 48.25);
   --secondary-foreground: oklch(14.674% 0.044 48.25);
+  --tertiary: oklch(92.78% 0.264 122.962);
+  --tertiary-foreground: oklch(18.556% 0.052 122.962);
+  --neutral: oklch(21.31% 0.128 278.68);
+  --neutral-foreground: oklch(84.262% 0.025 278.68);
   --muted: oklch(95% 0 0);
   --muted-foreground: color-mix(in oklab, oklch(0% 0 0) 65%, oklch(98% 0 0));
   --accent: color-mix(in oklab, oklch(0% 0 0) 10%, oklch(98% 0 0));
@@ -84,6 +98,9 @@
 [data-theme='aqua'] {
   color-scheme: dark;
   --radius: 1rem;
+  --field-radius: 0.5rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(37% 0.146 265.522);
   --foreground: oklch(90% 0.058 230.902);
   --card: oklch(37% 0.146 265.522);
@@ -94,6 +111,10 @@
   --primary-foreground: oklch(40.124% 0.068 197.603);
   --secondary: oklch(60.682% 0.108 309.782);
   --secondary-foreground: oklch(96% 0.016 293.756);
+  --tertiary: oklch(93.426% 0.102 94.555);
+  --tertiary-foreground: oklch(18.685% 0.02 94.555);
+  --neutral: oklch(27% 0.146 265.522);
+  --neutral-foreground: oklch(80% 0.146 265.522);
   --muted: oklch(28% 0.091 267.935);
   --muted-foreground: color-mix(in oklab, oklch(90% 0.058 230.902) 65%, oklch(37% 0.146 265.522));
   --accent: color-mix(in oklab, oklch(90% 0.058 230.902) 10%, oklch(37% 0.146 265.522));
@@ -122,6 +143,9 @@
 [data-theme='autumn'] {
   color-scheme: light;
   --radius: 1rem;
+  --field-radius: 0.5rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(95.814% 0 0);
   --foreground: oklch(19.162% 0 0);
   --card: oklch(95.814% 0 0);
@@ -132,6 +156,10 @@
   --primary-foreground: oklch(88.144% 0.032 17.53);
   --secondary: oklch(61.676% 0.169 23.865);
   --secondary-foreground: oklch(12.335% 0.033 23.865);
+  --tertiary: oklch(73.425% 0.094 60.729);
+  --tertiary-foreground: oklch(14.685% 0.018 60.729);
+  --neutral: oklch(54.367% 0.037 51.902);
+  --neutral-foreground: oklch(90.873% 0.007 51.902);
   --muted: oklch(89.107% 0 0);
   --muted-foreground: color-mix(in oklab, oklch(19.162% 0 0) 65%, oklch(95.814% 0 0));
   --accent: color-mix(in oklab, oklch(19.162% 0 0) 10%, oklch(95.814% 0 0));
@@ -160,6 +188,9 @@
 [data-theme='black'] {
   color-scheme: dark;
   --radius: 0rem;
+  --field-radius: 0rem;
+  --selector-radius: 0rem;
+  --border-width: 1px;
   --background: oklch(0% 0 0);
   --foreground: oklch(87.609% 0 0);
   --card: oklch(0% 0 0);
@@ -170,6 +201,10 @@
   --primary-foreground: oklch(100% 0 0);
   --secondary: oklch(35% 0 0);
   --secondary-foreground: oklch(100% 0 0);
+  --tertiary: oklch(35% 0 0);
+  --tertiary-foreground: oklch(100% 0 0);
+  --neutral: oklch(35% 0 0);
+  --neutral-foreground: oklch(100% 0 0);
   --muted: oklch(19% 0 0);
   --muted-foreground: color-mix(in oklab, oklch(87.609% 0 0) 65%, oklch(0% 0 0));
   --accent: color-mix(in oklab, oklch(87.609% 0 0) 10%, oklch(0% 0 0));
@@ -198,6 +233,9 @@
 [data-theme='bumblebee'] {
   color-scheme: light;
   --radius: 1rem;
+  --field-radius: 0.5rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(100% 0 0);
   --foreground: oklch(20% 0 0);
   --card: oklch(100% 0 0);
@@ -208,6 +246,10 @@
   --primary-foreground: oklch(42% 0.095 57.708);
   --secondary: oklch(75% 0.183 55.934);
   --secondary-foreground: oklch(40% 0.123 38.172);
+  --tertiary: oklch(0% 0 0);
+  --tertiary-foreground: oklch(100% 0 0);
+  --neutral: oklch(37% 0.01 67.558);
+  --neutral-foreground: oklch(92% 0.003 48.717);
   --muted: oklch(97% 0 0);
   --muted-foreground: color-mix(in oklab, oklch(20% 0 0) 65%, oklch(100% 0 0));
   --accent: color-mix(in oklab, oklch(20% 0 0) 10%, oklch(100% 0 0));
@@ -236,6 +278,9 @@
 [data-theme='business'] {
   color-scheme: dark;
   --radius: 0.25rem;
+  --field-radius: 0.25rem;
+  --selector-radius: 0rem;
+  --border-width: 1px;
   --background: oklch(24.353% 0 0);
   --foreground: oklch(84.87% 0 0);
   --card: oklch(24.353% 0 0);
@@ -246,6 +291,10 @@
   --primary-foreground: oklch(88.34% 0.019 251.473);
   --secondary: oklch(64.092% 0.027 229.389);
   --secondary-foreground: oklch(12.818% 0.005 229.389);
+  --tertiary: oklch(67.271% 0.167 35.791);
+  --tertiary-foreground: oklch(13.454% 0.033 35.791);
+  --neutral: oklch(27.441% 0.013 253.041);
+  --neutral-foreground: oklch(85.488% 0.002 253.041);
   --muted: oklch(22.648% 0 0);
   --muted-foreground: color-mix(in oklab, oklch(84.87% 0 0) 65%, oklch(24.353% 0 0));
   --accent: color-mix(in oklab, oklch(84.87% 0 0) 10%, oklch(24.353% 0 0));
@@ -274,6 +323,9 @@
 [data-theme='caramellatte'] {
   color-scheme: light;
   --radius: 1rem;
+  --field-radius: 0.5rem;
+  --selector-radius: 2rem;
+  --border-width: 2px;
   --background: oklch(98% 0.016 73.684);
   --foreground: oklch(40% 0.123 38.172);
   --card: oklch(98% 0.016 73.684);
@@ -284,6 +336,10 @@
   --primary-foreground: oklch(100% 0 0);
   --secondary: oklch(22.45% 0.075 37.85);
   --secondary-foreground: oklch(90% 0.076 70.697);
+  --tertiary: oklch(46.44% 0.111 37.85);
+  --tertiary-foreground: oklch(90% 0.076 70.697);
+  --neutral: oklch(55% 0.195 38.402);
+  --neutral-foreground: oklch(98% 0.016 73.684);
   --muted: oklch(95% 0.038 75.164);
   --muted-foreground: color-mix(in oklab, oklch(40% 0.123 38.172) 65%, oklch(98% 0.016 73.684));
   --accent: color-mix(in oklab, oklch(40% 0.123 38.172) 10%, oklch(98% 0.016 73.684));
@@ -312,6 +368,9 @@
 [data-theme='cmyk'] {
   color-scheme: light;
   --radius: 1rem;
+  --field-radius: 0.5rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(100% 0 0);
   --foreground: oklch(20% 0 0);
   --card: oklch(100% 0 0);
@@ -322,6 +381,10 @@
   --primary-foreground: oklch(14.354% 0.026 239.443);
   --secondary: oklch(64.476% 0.202 359.339);
   --secondary-foreground: oklch(12.895% 0.04 359.339);
+  --tertiary: oklch(94.228% 0.189 105.306);
+  --tertiary-foreground: oklch(18.845% 0.037 105.306);
+  --neutral: oklch(21.778% 0 0);
+  --neutral-foreground: oklch(84.355% 0 0);
   --muted: oklch(95% 0 0);
   --muted-foreground: color-mix(in oklab, oklch(20% 0 0) 65%, oklch(100% 0 0));
   --accent: color-mix(in oklab, oklch(20% 0 0) 10%, oklch(100% 0 0));
@@ -350,6 +413,9 @@
 [data-theme='coffee'] {
   color-scheme: dark;
   --radius: 1rem;
+  --field-radius: 0.5rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(24% 0.023 329.708);
   --foreground: oklch(72.354% 0.092 79.129);
   --card: oklch(24% 0.023 329.708);
@@ -360,6 +426,10 @@
   --primary-foreground: oklch(14.399% 0.024 62.756);
   --secondary: oklch(34.465% 0.029 199.194);
   --secondary-foreground: oklch(86.893% 0.005 199.194);
+  --tertiary: oklch(42.621% 0.074 224.389);
+  --tertiary-foreground: oklch(88.524% 0.014 224.389);
+  --neutral: oklch(16.51% 0.015 326.261);
+  --neutral-foreground: oklch(83.302% 0.003 326.261);
   --muted: oklch(21% 0.021 329.708);
   --muted-foreground: color-mix(
     in oklab,
@@ -392,6 +462,9 @@
 [data-theme='corporate'] {
   color-scheme: light;
   --radius: 0.25rem;
+  --field-radius: 0.25rem;
+  --selector-radius: 0.25rem;
+  --border-width: 1px;
   --background: oklch(100% 0 0);
   --foreground: oklch(22.389% 0.031 278.072);
   --card: oklch(100% 0 0);
@@ -402,6 +475,10 @@
   --primary-foreground: oklch(100% 0 0);
   --secondary: oklch(55% 0.046 257.417);
   --secondary-foreground: oklch(100% 0 0);
+  --tertiary: oklch(60% 0.118 184.704);
+  --tertiary-foreground: oklch(100% 0 0);
+  --neutral: oklch(0% 0 0);
+  --neutral-foreground: oklch(100% 0 0);
   --muted: oklch(93% 0 0);
   --muted-foreground: color-mix(in oklab, oklch(22.389% 0.031 278.072) 65%, oklch(100% 0 0));
   --accent: color-mix(in oklab, oklch(22.389% 0.031 278.072) 10%, oklch(100% 0 0));
@@ -430,6 +507,9 @@
 [data-theme='cupcake'] {
   color-scheme: light;
   --radius: 1rem;
+  --field-radius: 2rem;
+  --selector-radius: 1rem;
+  --border-width: 2px;
   --background: oklch(97.788% 0.004 56.375);
   --foreground: oklch(23.574% 0.066 313.189);
   --card: oklch(97.788% 0.004 56.375);
@@ -440,6 +520,10 @@
   --primary-foreground: oklch(43% 0.078 188.216);
   --secondary: oklch(89% 0.061 343.231);
   --secondary-foreground: oklch(45% 0.187 3.815);
+  --tertiary: oklch(90% 0.076 70.697);
+  --tertiary-foreground: oklch(47% 0.157 37.304);
+  --neutral: oklch(27% 0.006 286.033);
+  --neutral-foreground: oklch(92% 0.004 286.32);
   --muted: oklch(93.982% 0.007 61.449);
   --muted-foreground: color-mix(
     in oklab,
@@ -480,6 +564,9 @@
 [data-theme='cyberpunk'] {
   color-scheme: light;
   --radius: 0rem;
+  --field-radius: 0rem;
+  --selector-radius: 0rem;
+  --border-width: 1px;
   --background: oklch(94.51% 0.179 104.32);
   --foreground: oklch(0% 0 0);
   --card: oklch(94.51% 0.179 104.32);
@@ -490,6 +577,10 @@
   --primary-foreground: oklch(14.844% 0.041 6.35);
   --secondary: oklch(83.33% 0.184 204.72);
   --secondary-foreground: oklch(16.666% 0.036 204.72);
+  --tertiary: oklch(71.86% 0.217 310.43);
+  --tertiary-foreground: oklch(14.372% 0.043 310.43);
+  --neutral: oklch(23.04% 0.065 269.31);
+  --neutral-foreground: oklch(94.51% 0.179 104.32);
   --muted: oklch(91.51% 0.179 104.32);
   --muted-foreground: color-mix(in oklab, oklch(0% 0 0) 65%, oklch(94.51% 0.179 104.32));
   --accent: color-mix(in oklab, oklch(0% 0 0) 10%, oklch(94.51% 0.179 104.32));
@@ -518,6 +609,9 @@
 [data-theme='dark'] {
   color-scheme: dark;
   --radius: 0.5rem;
+  --field-radius: 0.25rem;
+  --selector-radius: 0.5rem;
+  --border-width: 1px;
   --background: oklch(25.33% 0.016 252.42);
   --foreground: oklch(97.807% 0.029 256.847);
   --card: oklch(25.33% 0.016 252.42);
@@ -528,6 +622,10 @@
   --primary-foreground: oklch(96% 0.018 272.314);
   --secondary: oklch(65% 0.241 354.308);
   --secondary-foreground: oklch(94% 0.028 342.258);
+  --tertiary: oklch(77% 0.152 181.912);
+  --tertiary-foreground: oklch(38% 0.063 188.416);
+  --neutral: oklch(14% 0.005 285.823);
+  --neutral-foreground: oklch(92% 0.004 286.32);
   --muted: oklch(23.26% 0.014 253.1);
   --muted-foreground: color-mix(
     in oklab,
@@ -568,6 +666,9 @@
 [data-theme='dim'] {
   color-scheme: dark;
   --radius: 1rem;
+  --field-radius: 0.5rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(30.857% 0.023 264.149);
   --foreground: oklch(82.901% 0.031 222.959);
   --card: oklch(30.857% 0.023 264.149);
@@ -578,6 +679,10 @@
   --primary-foreground: oklch(17.226% 0.028 139.549);
   --secondary: oklch(73.375% 0.165 35.353);
   --secondary-foreground: oklch(14.675% 0.033 35.353);
+  --tertiary: oklch(74.229% 0.133 311.379);
+  --tertiary-foreground: oklch(14.845% 0.026 311.379);
+  --neutral: oklch(24.731% 0.02 264.094);
+  --neutral-foreground: oklch(82.901% 0.031 222.959);
   --muted: oklch(28.036% 0.019 264.182);
   --muted-foreground: color-mix(
     in oklab,
@@ -618,6 +723,9 @@
 [data-theme='dracula'] {
   color-scheme: dark;
   --radius: 1rem;
+  --field-radius: 0.5rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(28.822% 0.022 277.508);
   --foreground: oklch(97.747% 0.007 106.545);
   --card: oklch(28.822% 0.022 277.508);
@@ -628,6 +736,10 @@
   --primary-foreground: oklch(15.092% 0.036 346.812);
   --secondary: oklch(74.202% 0.148 301.883);
   --secondary-foreground: oklch(14.84% 0.029 301.883);
+  --tertiary: oklch(83.392% 0.124 66.558);
+  --tertiary-foreground: oklch(16.678% 0.024 66.558);
+  --neutral: oklch(39.445% 0.032 275.524);
+  --neutral-foreground: oklch(87.889% 0.006 275.524);
   --muted: oklch(26.805% 0.02 277.508);
   --muted-foreground: color-mix(
     in oklab,
@@ -668,6 +780,9 @@
 [data-theme='emerald'] {
   color-scheme: light;
   --radius: 1rem;
+  --field-radius: 0.5rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(100% 0 0);
   --foreground: oklch(35.519% 0.032 262.988);
   --card: oklch(100% 0 0);
@@ -678,6 +793,10 @@
   --primary-foreground: oklch(33.387% 0.04 162.24);
   --secondary: oklch(61.302% 0.202 261.294);
   --secondary-foreground: oklch(100% 0 0);
+  --tertiary: oklch(72.772% 0.149 33.2);
+  --tertiary-foreground: oklch(0% 0 0);
+  --neutral: oklch(35.519% 0.032 262.988);
+  --neutral-foreground: oklch(98.462% 0.001 247.838);
   --muted: oklch(93% 0 0);
   --muted-foreground: color-mix(in oklab, oklch(35.519% 0.032 262.988) 65%, oklch(100% 0 0));
   --accent: color-mix(in oklab, oklch(35.519% 0.032 262.988) 10%, oklch(100% 0 0));
@@ -706,6 +825,9 @@
 [data-theme='fantasy'] {
   color-scheme: light;
   --radius: 1rem;
+  --field-radius: 0.5rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(100% 0 0);
   --foreground: oklch(27.807% 0.029 256.847);
   --card: oklch(100% 0 0);
@@ -716,6 +838,10 @@
   --primary-foreground: oklch(87.49% 0.037 325.02);
   --secondary: oklch(53.92% 0.162 241.36);
   --secondary-foreground: oklch(90.784% 0.032 241.36);
+  --tertiary: oklch(75.98% 0.204 56.72);
+  --tertiary-foreground: oklch(15.196% 0.04 56.72);
+  --neutral: oklch(27.807% 0.029 256.847);
+  --neutral-foreground: oklch(85.561% 0.005 256.847);
   --muted: oklch(93% 0 0);
   --muted-foreground: color-mix(in oklab, oklch(27.807% 0.029 256.847) 65%, oklch(100% 0 0));
   --accent: color-mix(in oklab, oklch(27.807% 0.029 256.847) 10%, oklch(100% 0 0));
@@ -744,6 +870,9 @@
 [data-theme='forest'] {
   color-scheme: dark;
   --radius: 1rem;
+  --field-radius: 2rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(20.84% 0.008 17.911);
   --foreground: oklch(83.768% 0.001 17.911);
   --card: oklch(20.84% 0.008 17.911);
@@ -754,6 +883,10 @@
   --primary-foreground: oklch(0% 0 0);
   --secondary: oklch(69.776% 0.135 168.327);
   --secondary-foreground: oklch(13.955% 0.027 168.327);
+  --tertiary: oklch(70.628% 0.119 185.713);
+  --tertiary-foreground: oklch(14.125% 0.023 185.713);
+  --neutral: oklch(30.698% 0.039 171.364);
+  --neutral-foreground: oklch(86.139% 0.007 171.364);
   --muted: oklch(18.522% 0.007 17.911);
   --muted-foreground: color-mix(
     in oklab,
@@ -794,6 +927,9 @@
 [data-theme='garden'] {
   color-scheme: light;
   --radius: 1rem;
+  --field-radius: 0.5rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(92.951% 0.002 17.197);
   --foreground: oklch(16.961% 0.001 17.32);
   --card: oklch(92.951% 0.002 17.197);
@@ -804,6 +940,10 @@
   --primary-foreground: oklch(100% 0 0);
   --secondary: oklch(48.495% 0.11 355.095);
   --secondary-foreground: oklch(89.699% 0.022 355.095);
+  --tertiary: oklch(56.273% 0.054 154.39);
+  --tertiary-foreground: oklch(100% 0 0);
+  --neutral: oklch(24.155% 0.049 89.07);
+  --neutral-foreground: oklch(92.951% 0.002 17.197);
   --muted: oklch(86.445% 0.002 17.197);
   --muted-foreground: color-mix(
     in oklab,
@@ -844,6 +984,9 @@
 [data-theme='halloween'] {
   color-scheme: dark;
   --radius: 1rem;
+  --field-radius: 0.5rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(21% 0.006 56.043);
   --foreground: oklch(84.955% 0 0);
   --card: oklch(21% 0.006 56.043);
@@ -854,6 +997,10 @@
   --primary-foreground: oklch(19.693% 0.004 196.779);
   --secondary: oklch(45.98% 0.248 305.03);
   --secondary-foreground: oklch(89.196% 0.049 305.03);
+  --tertiary: oklch(64.8% 0.223 136.073);
+  --tertiary-foreground: oklch(0% 0 0);
+  --neutral: oklch(24.371% 0.046 65.681);
+  --neutral-foreground: oklch(84.874% 0.009 65.681);
   --muted: oklch(14% 0.004 49.25);
   --muted-foreground: color-mix(in oklab, oklch(84.955% 0 0) 65%, oklch(21% 0.006 56.043));
   --accent: color-mix(in oklab, oklch(84.955% 0 0) 10%, oklch(21% 0.006 56.043));
@@ -882,6 +1029,9 @@
 [data-theme='lemonade'] {
   color-scheme: light;
   --radius: 1rem;
+  --field-radius: 0.5rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(98.71% 0.02 123.72);
   --foreground: oklch(19.742% 0.004 123.72);
   --card: oklch(98.71% 0.02 123.72);
@@ -892,6 +1042,10 @@
   --primary-foreground: oklch(11.784% 0.039 134.6);
   --secondary: oklch(77.75% 0.196 111.09);
   --secondary-foreground: oklch(15.55% 0.039 111.09);
+  --tertiary: oklch(85.39% 0.201 100.73);
+  --tertiary-foreground: oklch(17.078% 0.04 100.73);
+  --neutral: oklch(30.98% 0.075 108.6);
+  --neutral-foreground: oklch(86.196% 0.015 108.6);
   --muted: oklch(91.8% 0.018 123.72);
   --muted-foreground: color-mix(
     in oklab,
@@ -924,6 +1078,9 @@
 [data-theme='light'] {
   color-scheme: light;
   --radius: 0.5rem;
+  --field-radius: 0.25rem;
+  --selector-radius: 0.5rem;
+  --border-width: 1px;
   --background: oklch(100% 0 0);
   --foreground: oklch(21% 0.006 285.885);
   --card: oklch(100% 0 0);
@@ -934,6 +1091,10 @@
   --primary-foreground: oklch(93% 0.034 272.788);
   --secondary: oklch(65% 0.241 354.308);
   --secondary-foreground: oklch(94% 0.028 342.258);
+  --tertiary: oklch(77% 0.152 181.912);
+  --tertiary-foreground: oklch(38% 0.063 188.416);
+  --neutral: oklch(14% 0.005 285.823);
+  --neutral-foreground: oklch(92% 0.004 286.32);
   --muted: oklch(98% 0 0);
   --muted-foreground: color-mix(in oklab, oklch(21% 0.006 285.885) 65%, oklch(100% 0 0));
   --accent: color-mix(in oklab, oklch(21% 0.006 285.885) 10%, oklch(100% 0 0));
@@ -962,6 +1123,9 @@
 [data-theme='lofi'] {
   color-scheme: light;
   --radius: 0.5rem;
+  --field-radius: 0.25rem;
+  --selector-radius: 2rem;
+  --border-width: 1px;
   --background: oklch(100% 0 0);
   --foreground: oklch(0% 0 0);
   --card: oklch(100% 0 0);
@@ -972,6 +1136,10 @@
   --primary-foreground: oklch(100% 0 0);
   --secondary: oklch(21.455% 0.001 17.278);
   --secondary-foreground: oklch(100% 0 0);
+  --tertiary: oklch(26.861% 0 0);
+  --tertiary-foreground: oklch(100% 0 0);
+  --neutral: oklch(0% 0 0);
+  --neutral-foreground: oklch(100% 0 0);
   --muted: oklch(97% 0 0);
   --muted-foreground: color-mix(in oklab, oklch(0% 0 0) 65%, oklch(100% 0 0));
   --accent: color-mix(in oklab, oklch(0% 0 0) 10%, oklch(100% 0 0));
@@ -1000,6 +1168,9 @@
 [data-theme='luxury'] {
   color-scheme: dark;
   --radius: 1rem;
+  --field-radius: 0.5rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(14.076% 0.004 285.822);
   --foreground: oklch(75.687% 0.123 76.89);
   --card: oklch(14.076% 0.004 285.822);
@@ -1010,6 +1181,10 @@
   --primary-foreground: oklch(20% 0 0);
   --secondary: oklch(27.581% 0.064 261.069);
   --secondary-foreground: oklch(85.516% 0.012 261.069);
+  --tertiary: oklch(36.674% 0.051 338.825);
+  --tertiary-foreground: oklch(87.334% 0.01 338.825);
+  --neutral: oklch(24.27% 0.057 59.825);
+  --neutral-foreground: oklch(93.203% 0.089 90.861);
   --muted: oklch(20.219% 0.004 308.229);
   --muted-foreground: color-mix(
     in oklab,
@@ -1050,6 +1225,9 @@
 [data-theme='night'] {
   color-scheme: dark;
   --radius: 1rem;
+  --field-radius: 0.5rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(20.768% 0.039 265.754);
   --foreground: oklch(84.153% 0.007 265.754);
   --card: oklch(20.768% 0.039 265.754);
@@ -1060,6 +1238,10 @@
   --primary-foreground: oklch(15.07% 0.027 232.661);
   --secondary: oklch(68.011% 0.158 276.934);
   --secondary-foreground: oklch(13.602% 0.031 276.934);
+  --tertiary: oklch(72.36% 0.176 350.048);
+  --tertiary-foreground: oklch(14.472% 0.035 350.048);
+  --neutral: oklch(27.949% 0.036 260.03);
+  --neutral-foreground: oklch(85.589% 0.007 260.03);
   --muted: oklch(19.314% 0.037 265.754);
   --muted-foreground: color-mix(
     in oklab,
@@ -1100,6 +1282,9 @@
 [data-theme='nord'] {
   color-scheme: light;
   --radius: 0.5rem;
+  --field-radius: 0.25rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(95.127% 0.007 260.731);
   --foreground: oklch(32.437% 0.022 264.182);
   --card: oklch(95.127% 0.007 260.731);
@@ -1110,6 +1295,10 @@
   --primary-foreground: oklch(11.887% 0.015 254.027);
   --secondary: oklch(69.651% 0.059 248.687);
   --secondary-foreground: oklch(13.93% 0.011 248.687);
+  --tertiary: oklch(77.464% 0.062 217.469);
+  --tertiary-foreground: oklch(15.492% 0.012 217.469);
+  --neutral: oklch(45.229% 0.035 264.131);
+  --neutral-foreground: oklch(89.925% 0.016 262.749);
   --muted: oklch(93.299% 0.01 261.788);
   --muted-foreground: color-mix(
     in oklab,
@@ -1150,6 +1339,9 @@
 [data-theme='pastel'] {
   color-scheme: light;
   --radius: 1rem;
+  --field-radius: 2rem;
+  --selector-radius: 1rem;
+  --border-width: 2px;
   --background: oklch(100% 0 0);
   --foreground: oklch(20% 0 0);
   --card: oklch(100% 0 0);
@@ -1160,6 +1352,10 @@
   --primary-foreground: oklch(49% 0.265 301.924);
   --secondary: oklch(89% 0.058 10.001);
   --secondary-foreground: oklch(51% 0.222 16.935);
+  --tertiary: oklch(90% 0.093 164.15);
+  --tertiary-foreground: oklch(50% 0.118 165.612);
+  --neutral: oklch(55% 0.046 257.417);
+  --neutral-foreground: oklch(92% 0.013 255.508);
   --muted: oklch(98.462% 0.001 247.838);
   --muted-foreground: color-mix(in oklab, oklch(20% 0 0) 65%, oklch(100% 0 0));
   --accent: color-mix(in oklab, oklch(20% 0 0) 10%, oklch(100% 0 0));
@@ -1188,6 +1384,9 @@
 [data-theme='retro'] {
   color-scheme: light;
   --radius: 0.5rem;
+  --field-radius: 0.25rem;
+  --selector-radius: 0.25rem;
+  --border-width: 1px;
   --background: oklch(91.637% 0.034 90.515);
   --foreground: oklch(41% 0.112 45.904);
   --card: oklch(91.637% 0.034 90.515);
@@ -1198,6 +1397,10 @@
   --primary-foreground: oklch(39% 0.141 25.723);
   --secondary: oklch(92% 0.084 155.995);
   --secondary-foreground: oklch(44% 0.119 151.328);
+  --tertiary: oklch(68% 0.162 75.834);
+  --tertiary-foreground: oklch(41% 0.112 45.904);
+  --neutral: oklch(44% 0.011 73.639);
+  --neutral-foreground: oklch(86% 0.005 56.366);
   --muted: oklch(88.272% 0.049 91.774);
   --muted-foreground: color-mix(in oklab, oklch(41% 0.112 45.904) 65%, oklch(91.637% 0.034 90.515));
   --accent: color-mix(in oklab, oklch(41% 0.112 45.904) 10%, oklch(91.637% 0.034 90.515));
@@ -1226,6 +1429,9 @@
 [data-theme='silk'] {
   color-scheme: light;
   --radius: 1rem;
+  --field-radius: 0.5rem;
+  --selector-radius: 2rem;
+  --border-width: 2px;
   --background: oklch(97% 0.0035 67.78);
   --foreground: oklch(40% 0.0081 61.42);
   --card: oklch(97% 0.0035 67.78);
@@ -1236,6 +1442,10 @@
   --primary-foreground: oklch(94.22% 0.2505 117.44);
   --secondary: oklch(23.27% 0.0249 284.3);
   --secondary-foreground: oklch(73.92% 0.2135 50.94);
+  --tertiary: oklch(23.27% 0.0249 284.3);
+  --tertiary-foreground: oklch(88.92% 0.2061 189.9);
+  --neutral: oklch(20% 0 0);
+  --neutral-foreground: oklch(80% 0.0081 61.42);
   --muted: oklch(95% 0.0081 61.42);
   --muted-foreground: color-mix(in oklab, oklch(40% 0.0081 61.42) 65%, oklch(97% 0.0035 67.78));
   --accent: color-mix(in oklab, oklch(40% 0.0081 61.42) 10%, oklch(97% 0.0035 67.78));
@@ -1264,6 +1474,9 @@
 [data-theme='sunset'] {
   color-scheme: dark;
   --radius: 1rem;
+  --field-radius: 0.5rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(22% 0.019 237.69);
   --foreground: oklch(77.383% 0.043 245.096);
   --card: oklch(22% 0.019 237.69);
@@ -1274,6 +1487,10 @@
   --primary-foreground: oklch(14.94% 0.031 39.947);
   --secondary: oklch(72.537% 0.177 2.72);
   --secondary-foreground: oklch(14.507% 0.035 2.72);
+  --tertiary: oklch(71.294% 0.166 299.844);
+  --tertiary-foreground: oklch(14.258% 0.033 299.844);
+  --neutral: oklch(26% 0.019 237.69);
+  --neutral-foreground: oklch(70% 0.019 237.69);
   --muted: oklch(20% 0.019 237.69);
   --muted-foreground: color-mix(
     in oklab,
@@ -1306,6 +1523,9 @@
 [data-theme='synthwave'] {
   color-scheme: dark;
   --radius: 1rem;
+  --field-radius: 0.5rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(15% 0.09 281.288);
   --foreground: oklch(78% 0.115 274.713);
   --card: oklch(15% 0.09 281.288);
@@ -1316,6 +1536,10 @@
   --primary-foreground: oklch(28% 0.109 3.907);
   --secondary: oklch(82% 0.111 230.318);
   --secondary-foreground: oklch(29% 0.066 243.157);
+  --tertiary: oklch(75% 0.183 55.934);
+  --tertiary-foreground: oklch(26% 0.079 36.259);
+  --neutral: oklch(45% 0.24 277.023);
+  --neutral-foreground: oklch(87% 0.065 274.039);
   --muted: oklch(20% 0.09 281.288);
   --muted-foreground: color-mix(in oklab, oklch(78% 0.115 274.713) 65%, oklch(15% 0.09 281.288));
   --accent: color-mix(in oklab, oklch(78% 0.115 274.713) 10%, oklch(15% 0.09 281.288));
@@ -1344,6 +1568,9 @@
 [data-theme='valentine'] {
   color-scheme: light;
   --radius: 1rem;
+  --field-radius: 2rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(97% 0.014 343.198);
   --foreground: oklch(52% 0.223 3.958);
   --card: oklch(97% 0.014 343.198);
@@ -1354,6 +1581,10 @@
   --primary-foreground: oklch(100% 0 0);
   --secondary: oklch(62% 0.265 303.9);
   --secondary-foreground: oklch(97% 0.014 308.299);
+  --tertiary: oklch(82% 0.111 230.318);
+  --tertiary-foreground: oklch(39% 0.09 240.876);
+  --neutral: oklch(40% 0.153 2.432);
+  --neutral-foreground: oklch(89% 0.061 343.231);
   --muted: oklch(94% 0.028 342.258);
   --muted-foreground: color-mix(in oklab, oklch(52% 0.223 3.958) 65%, oklch(97% 0.014 343.198));
   --accent: color-mix(in oklab, oklch(52% 0.223 3.958) 10%, oklch(97% 0.014 343.198));
@@ -1382,6 +1613,9 @@
 [data-theme='winter'] {
   color-scheme: light;
   --radius: 1rem;
+  --field-radius: 0.5rem;
+  --selector-radius: 1rem;
+  --border-width: 1px;
   --background: oklch(100% 0 0);
   --foreground: oklch(41.886% 0.053 255.824);
   --card: oklch(100% 0 0);
@@ -1392,6 +1626,10 @@
   --primary-foreground: oklch(91.372% 0.051 257.57);
   --secondary: oklch(42.551% 0.161 282.339);
   --secondary-foreground: oklch(88.51% 0.032 282.339);
+  --tertiary: oklch(59.939% 0.191 335.171);
+  --tertiary-foreground: oklch(11.988% 0.038 335.171);
+  --neutral: oklch(19.616% 0.063 257.651);
+  --neutral-foreground: oklch(83.923% 0.012 257.651);
   --muted: oklch(97.466% 0.011 259.822);
   --muted-foreground: color-mix(in oklab, oklch(41.886% 0.053 255.824) 65%, oklch(100% 0 0));
   --accent: color-mix(in oklab, oklch(41.886% 0.053 255.824) 10%, oklch(100% 0 0));
@@ -1424,6 +1662,9 @@
 [data-theme='wireframe'] {
   color-scheme: light;
   --radius: 0.25rem;
+  --field-radius: 0.25rem;
+  --selector-radius: 0rem;
+  --border-width: 1px;
   --background: oklch(100% 0 0);
   --foreground: oklch(20% 0 0);
   --card: oklch(100% 0 0);
@@ -1434,6 +1675,10 @@
   --primary-foreground: oklch(26% 0 0);
   --secondary: oklch(87% 0 0);
   --secondary-foreground: oklch(26% 0 0);
+  --tertiary: oklch(87% 0 0);
+  --tertiary-foreground: oklch(26% 0 0);
+  --neutral: oklch(87% 0 0);
+  --neutral-foreground: oklch(26% 0 0);
   --muted: oklch(97% 0 0);
   --muted-foreground: color-mix(in oklab, oklch(20% 0 0) 65%, oklch(100% 0 0));
   --accent: color-mix(in oklab, oklch(20% 0 0) 10%, oklch(100% 0 0));

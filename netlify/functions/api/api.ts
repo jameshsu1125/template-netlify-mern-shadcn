@@ -5,7 +5,9 @@ import express, { Router } from 'express';
 import serverless from 'serverless-http';
 import { REST_PATH } from '../../../src/settings/config';
 import { limit, messages } from '../config';
-import { guard, guardCollection, type IAuthedRequest } from './auth';
+import { THEME_COLLECTION, guard, guardCollection, type IAuthedRequest } from './auth';
+import models from '../models';
+import mongoose from 'mongoose';
 import connect from './connect';
 import deleteOne from './delete';
 import insert, { insertMany } from './insert';
@@ -99,6 +101,34 @@ const router = Router();
 router.get(`/${REST_PATH.connect}`, async (_, res) => {
   const respond = await connect();
   res.status(200).json(respond);
+});
+
+/**
+ * public: the saved theme overrides, so the visitor site (no login) can apply them too.
+ * returns only the theme document ({ _id, data }), nothing from other collections.
+ */
+router.get(`/${REST_PATH.themes}`, async (_, res) => {
+  const connection = await connect();
+  if (!connection.res) {
+    res
+      .status(200)
+      .json({ res: false, msg: messages.connectError, collection: THEME_COLLECTION, data: [] });
+    return;
+  }
+  try {
+    const model = models[THEME_COLLECTION] as typeof mongoose.Model;
+    const doc = await model.findOne({}, '_id data').lean();
+    res.status(200).json({
+      res: true,
+      msg: messages.selectSuccess,
+      collection: THEME_COLLECTION,
+      data: doc ? [doc] : [],
+    });
+  } catch {
+    res
+      .status(200)
+      .json({ res: false, msg: messages.selectError, collection: THEME_COLLECTION, data: [] });
+  }
 });
 
 // every route below this line requires a verified Auth0 access token

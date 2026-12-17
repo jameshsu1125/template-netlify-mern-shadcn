@@ -43,32 +43,35 @@ serverless-http → Express → router.post('/select')
 
 所有路由前綴為 `/api`。
 
-**驗證：** 除了 `GET /api/connect`，所有路由都必須帶 `Authorization: Bearer <Auth0 access token>`。
+**驗證：** 除了 `GET /api/connect` 與 `GET /api/themes`，所有路由都必須帶 `Authorization: Bearer <Auth0 access token>`。
 
 **狀態碼：** 業務邏輯的成功與失敗一律回 `200`，請看回應內的 `res`（布林）判斷，`msg` 是說明文字。
 驗證與連線問題則使用 HTTP 狀態碼：
 
-| 狀態碼 | 情況                                                                                |
-| :----- | :---------------------------------------------------------------------------------- |
-| `401`  | 沒帶 `Authorization`、token 驗不過或過期、token 內沒有 email claim                  |
-| `403`  | email 未驗證、權限不足（查不到使用者、權限是 `guest`、非 `admin` 動到使用者資料表） |
-| `400`  | `collection` 不在 `SETTING.mongodb` 之內                                            |
-| `503`  | 資料庫連不上                                                                        |
-| `500`  | 伺服器少了 `AUTH0_DOMAIN` 或 `AUTH0_AUDIENCE`                                       |
+| 狀態碼 | 情況                                                                                           |
+| :----- | :--------------------------------------------------------------------------------------------- |
+| `401`  | 沒帶 `Authorization`、token 驗不過或過期、token 內沒有 email claim                             |
+| `403`  | email 未驗證、權限不足（查不到使用者、權限是 `guest`、非 `admin` 動到使用者或 `theme` 資料表） |
+| `400`  | `collection` 不在 `SETTING.mongodb` 之內                                                       |
+| `503`  | 資料庫連不上                                                                                   |
+| `500`  | 伺服器少了 `AUTH0_DOMAIN` 或 `AUTH0_AUDIENCE`                                                  |
 
 ### 資料庫
 
-| 方法與路徑             | 請求內容                                                | 成功回應                                   |
-| :--------------------- | :------------------------------------------------------ | :----------------------------------------- |
-| `POST /api/login`      | 無（身分完全來自 access token）                         | `{ res: true, type, email }`               |
-| `GET /api/connect`     | 無                                                      | `{ res: true, msg }`                       |
-| `POST /api/select`     | `{ collection }`                                        | `{ res, msg, collection, data: [...] }`    |
-| `POST /api/insert`     | `{ collection, data }`                                  | `{ res, msg, collection, data: [新文件] }` |
-| `POST /api/insertMany` | `{ collection, data: [...] }`                           | `{ res, msg, collection, data: [結果] }`   |
-| `POST /api/update`     | `{ collection, data: { _id, data: { 要更新的欄位 } } }` | `{ res, msg, collection }`                 |
-| `POST /api/delete`     | `{ collection, data: { _id } }`                         | `{ res, msg, collection }`                 |
+| 方法與路徑             | 請求內容                                                | 成功回應                                                         |
+| :--------------------- | :------------------------------------------------------ | :--------------------------------------------------------------- |
+| `POST /api/login`      | 無（身分完全來自 access token）                         | `{ res: true, type, email }`                                     |
+| `GET /api/connect`     | 無                                                      | `{ res: true, msg }`                                             |
+| `GET /api/themes`      | 無（**公開**）                                          | `{ res, msg, collection: 'theme', data: [{ _id, data }] 或 [] }` |
+| `POST /api/select`     | `{ collection }`                                        | `{ res, msg, collection, data: [...] }`                          |
+| `POST /api/insert`     | `{ collection, data }`                                  | `{ res, msg, collection, data: [新文件] }`                       |
+| `POST /api/insertMany` | `{ collection, data: [...] }`                           | `{ res, msg, collection, data: [結果] }`                         |
+| `POST /api/update`     | `{ collection, data: { _id, data: { 要更新的欄位 } } }` | `{ res, msg, collection }`                                       |
+| `POST /api/delete`     | `{ collection, data: { _id } }`                         | `{ res, msg, collection }`                                       |
 
-除了 `connect` 之外，所有路由都由 `guard` middleware 先驗證 token 再確認連線；連不上時回 `503`。
+`GET /api/themes` 也是公開的（前台訪客要套用主題），自己呼叫 `connect()`，只回傳 `theme` collection 那一筆的 `_id`、`data`。
+
+除了 `connect`、`themes` 之外，所有路由都由 `guard` middleware 先驗證 token 再確認連線；連不上時回 `503`。
 資料庫路由另外經過 `guardCollection`，檢查 `collection` 是否合法與是否需要 `admin` 權限。
 
 ### 圖片
@@ -109,8 +112,8 @@ serverless-http → Express → router.post('/select')
 ### `guardCollection`：資料庫路由另外經過
 
 1. `collection` 不在 `SETTING.mongodb` 的清單內 → `400`。這同時擋掉 `__proto__` 之類的 model 查找。
-2. `collection` 是 `SETTING.mongodb[0]`（使用者資料表）且 `req.identity.type` 不是 `admin` → `403`。
-   **`select` 也在管制範圍內**，否則一般使用者可以讀到所有人的 email 與權限，或用 `update` 把自己改成 `admin`。
+2. `collection` 是 `SETTING.mongodb[0]`（使用者資料表）或 `theme`（`requiresAdmin`），且 `req.identity.type` 不是 `admin` → `403`。
+   **`select` 也在管制範圍內**，否則一般使用者可以讀到所有人的 email 與權限，或用 `update` 把自己改成 `admin`。`theme` 的讀取改走公開的 `GET /api/themes`。
 
 ### `POST /api/login` 做什麼
 
@@ -187,6 +190,7 @@ Model 使用 `versionKey: false`，文件不會有 `__v` 欄位。
 - CORS 仍是 `*`（`netlify.toml` 與 Express），上線前請限縮。
 - 圖片路由（`upload`、`search`、`remove`、`removeMany`）只檢查登入，不分權限。
 - `GET /api/connect` 是公開路由，會洩漏資料庫是否連得上。
+- `GET /api/themes` 是公開路由，任何人都讀得到主題管理頁存的配色（只有顏色與圓角等參數）。
 - **BunnyCDN 刪除已改為自行呼叫 Storage API**：套件的 `deleteFile` 只取第一層資料夾且不補 `BUNNY_FOLDER_NAME`，所以後端不再使用它。`remove` / `removeMany` 先以 `toBunnyPath` 驗證目標（拒絕空值、`/`、`..`、根資料夾本身），`removeMany` 會先驗證全部再刪除；資料夾以結尾 `/` 判斷。已實測根目錄檔案、子資料夾檔案、資料夾皆可刪除。
 - `AMIN_EMAIL` 比對與 `findOne({ email })` 都是**區分大小寫**的。
 - 新增使用者沒有後端的 email 重複檢查，重複判斷只做在前端 `pages/user/add.tsx`。

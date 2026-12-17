@@ -20,6 +20,15 @@ export const SETTING = {
         timestamp: { type: IType.Date, default: 'Date.now()' },
       },
     },
+    {
+      // 主題管理頁（/theme）改過的主題，只存一筆；data 是 JSON 字串（models.ts 不支援 IType.Object）
+      // 寫入限 admin（api/auth.ts 的 requiresAdmin），讀取走公開的 GET /api/themes
+      collection: 'theme',
+      schema: {
+        data: { type: IType.String, required: true },
+        timestamp: { type: IType.Date, default: 'Date.now()' },
+      },
+    },
   ],
 } as const;
 

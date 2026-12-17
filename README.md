@@ -247,14 +247,14 @@ exports.onExecutePostLogin = async (event, api) => {
 
 其他重要檔案：
 
-| 檔案                  | 說明                                                                                                     |
-| :-------------------- | :------------------------------------------------------------------------------------------------------- |
-| `vite.config.ts`      | Vite 設定：根目錄為 `src/pages`、輸出到 `dist`、`@` 別名、`/api` 代理到 `localhost:8888`、注入 HTML 變數 |
-| `netlify.toml`        | Netlify 設定：Functions 打包方式、`/api/*` 轉發規則、CORS header                                         |
-| `public/_redirects`   | 靜態站轉發：`/api/*` 轉到 Functions，`/admin`、`/album` 回到 `index.html`                                |
-| `tailwind.config.css` | Tailwind 4 與 shadcn 的淺色／深色色彩變數；daisyUI 35 套主題在 `src/settings/themes.css`                 |
-| `components.json`     | shadcn CLI 設定：元件產生到 `src/components/ui/`，`cn()` 在 `src/lib/utils.ts`                           |
-| `AGENTS.md`           | 給 AI coding agent 讀的專案指引（人類不需要閱讀）                                                        |
+| 檔案                  | 說明                                                                                                                                                                                                             |
+| :-------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vite.config.ts`      | Vite 設定：根目錄為 `src/pages`、輸出到 `dist`、`@` 別名、`/api` 代理到 `localhost:8888`、注入 HTML 變數                                                                                                         |
+| `netlify.toml`        | Netlify 設定：Functions 打包方式、`/api/*` 轉發規則、CORS header                                                                                                                                                 |
+| `public/_redirects`   | 靜態站轉發：`/api/*` 轉到 Functions，`/admin`、`/album` 回到 `index.html`                                                                                                                                        |
+| `tailwind.config.css` | Tailwind 4 與 shadcn 的淺色／深色色彩變數，以及專案加的主題 token（`tertiary`、`neutral`、`rounded-field`、`rounded-selector`、邊框粗細）；daisyUI 35 套主題在 `src/settings/themes.css`，後台「主題管理」可修改 |
+| `components.json`     | shadcn CLI 設定：元件產生到 `src/components/ui/`，`cn()` 在 `src/lib/utils.ts`                                                                                                                                   |
+| `AGENTS.md`           | 給 AI coding agent 讀的專案指引（人類不需要閱讀）                                                                                                                                                                |
 
 ## 運作方式
 
@@ -428,9 +428,9 @@ npm run deploy
 
 **已經處理的部分**
 
-- 除 `GET /api/connect` 以外的所有路由都會驗證 Auth0 access token（`netlify/functions/api/auth.ts`）。
+- 除 `GET /api/connect`、`GET /api/themes` 以外的所有路由都會驗證 Auth0 access token（`netlify/functions/api/auth.ts`）。
 - `collection` 名稱必須在 `setting/index.ts` 的 `SETTING.mongodb` 之內，未定義的名稱回 `400`。
-- 使用者資料表（`SETTING.mongodb[0]`）的所有操作（含 `select`）限 `admin`，其他權限回 `403`。
+- 使用者資料表（`SETTING.mongodb[0]`）與 `theme` 資料表的所有操作（含 `select`）限 `admin`，其他權限回 `403`。
 - 驗證失敗回 `401` / `403`，資料庫連不上回 `503`。
 
 **仍需注意**
@@ -438,6 +438,7 @@ npm run deploy
 1. **CORS 全開。** `netlify.toml` 與 Express 都允許任何來源（`*`）。上線前請限縮到自己的網域。
    token 驗證已經是主要防線，但 CORS 收緊可以減少被濫用的面。
 2. **`GET /api/connect` 是公開的。** 它只回報資料庫是否連得上（登入前就需要呼叫），但會洩漏資料庫狀態。
+   **`GET /api/themes` 也是公開的**（前台要套用主題管理頁存的配色），只回傳主題參數。
 3. **業務邏輯路由的回應仍是 `200`。** 成功與失敗都靠 `res` 欄位判斷；只有驗證與連線錯誤使用 HTTP 狀態碼。
 4. **`email_verified` 必須為 `true`。** 這是防止他人用第二個 connection 註冊同一個 email 冒充管理員的關鍵檢查；
    但也意味著 email 尚未驗證的管理員會被鎖在外面。

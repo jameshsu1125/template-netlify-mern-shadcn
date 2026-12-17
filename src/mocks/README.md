@@ -37,6 +37,7 @@
 | 方法與路徑      | 回應                                                            |
 | :-------------- | :-------------------------------------------------------------- |
 | `GET` `connect` | 回傳 faker 產生的假資料（`userId`、`id`、`title`、`completed`） |
+| `GET` `themes`  | `{ res: true, data: [] }`（沒有存過主題，維持內建主題）         |
 | `GET` `/api`    | 狀態碼 `404`，訊息 `Out Of Service`                             |
 
 > 目前的 `connect` handler 回傳的欄位與真實 API 不同（真實回應是 `{ res, msg }`），只是範例。如果前端程式依賴 `respond.res`，請改寫成符合 `IRespond` 的格式。

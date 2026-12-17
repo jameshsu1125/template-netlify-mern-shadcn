@@ -5,7 +5,8 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { Context, InitialState, Reducer } from '@/settings/constant';
 import { ActionType } from '@/settings/type';
 import { Auth0Provider } from '@auth0/auth0-react';
-import { useReducer } from 'react';
+import useThemes from '@/hooks/useThemes';
+import { useEffect, useReducer } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import RoutePages, { UserRoutePages } from './router';
 
@@ -58,6 +59,12 @@ const UserApp = () => {
 };
 
 const App = () => {
+  // 主題管理頁存的主題，前後台都要套用（公開 API）
+  const [, loadThemes] = useThemes();
+  useEffect(() => {
+    loadThemes();
+  }, []);
+
   const isAdmin = location.pathname.startsWith('/admin');
   return isAdmin ? <AdminApp /> : <UserApp />;
 };

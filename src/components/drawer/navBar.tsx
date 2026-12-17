@@ -11,12 +11,12 @@ import {
 import { useSidebar } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
-  DAISY_THEMES,
-  DEFAULT_THEMES,
   TTheme,
   applyTheme,
   getStoredTheme,
+  isBuiltinTheme,
   setStoredTheme,
+  useThemeList,
 } from '@/settings/theme';
 import { PaletteIcon } from 'lucide-react';
 import { memo, useEffect, useState } from 'react';
@@ -43,8 +43,13 @@ const ThemeItems = ({ themes }: { themes: TTheme[] }) =>
     </DropdownMenuRadioItem>
   ));
 
+const SHADCN_NAMES = ['shadcn', 'shadcn-dark'];
+
 const NavBar = memo(() => {
   const [theme, setTheme] = useState(() => getStoredTheme());
+  const themes = useThemeList();
+  const custom = themes.filter((t) => !isBuiltinTheme(t.name));
+  const daisy = themes.filter((t) => isBuiltinTheme(t.name) && !SHADCN_NAMES.includes(t.name));
 
   useEffect(() => {
     applyTheme(theme);
@@ -76,13 +81,20 @@ const NavBar = memo(() => {
         <DropdownMenuContent align='end' className='w-56'>
           <DropdownMenuRadioGroup value={theme} onValueChange={onChange}>
             <DropdownMenuLabel>shadcn</DropdownMenuLabel>
-            <ThemeItems themes={DEFAULT_THEMES} />
+            <ThemeItems themes={themes.filter((t) => SHADCN_NAMES.includes(t.name))} />
+            {custom.length > 0 && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel>自訂</DropdownMenuLabel>
+                <ThemeItems themes={custom} />
+              </>
+            )}
             <DropdownMenuSeparator />
             <DropdownMenuLabel>daisyUI 淺色</DropdownMenuLabel>
-            <ThemeItems themes={DAISY_THEMES.filter((t) => t.scheme === 'light')} />
+            <ThemeItems themes={daisy.filter((t) => t.scheme === 'light')} />
             <DropdownMenuSeparator />
             <DropdownMenuLabel>daisyUI 深色</DropdownMenuLabel>
-            <ThemeItems themes={DAISY_THEMES.filter((t) => t.scheme === 'dark')} />
+            <ThemeItems themes={daisy.filter((t) => t.scheme === 'dark')} />
           </DropdownMenuRadioGroup>
         </DropdownMenuContent>
       </DropdownMenu>

@@ -38,12 +38,13 @@ export const SETTING = {
 } as const;
 ```
 
-目前內建兩個 collection：
+目前內建三個 collection：
 
-| collection       | 用途             | 欄位                                             |
-| :--------------- | :--------------- | :----------------------------------------------- |
-| `user`（第一項） | 後台使用者與權限 | `userName`、`email`、`type`（權限）、`timestamp` |
-| `editor`         | 富文字編輯器內容 | `html`、`timestamp`                              |
+| collection       | 用途                                          | 欄位                                             |
+| :--------------- | :-------------------------------------------- | :----------------------------------------------- |
+| `user`（第一項） | 後台使用者與權限                              | `userName`、`email`、`type`（權限）、`timestamp` |
+| `editor`         | 富文字編輯器內容                              | `html`、`timestamp`                              |
+| `theme`          | 主題管理頁存的主題（只有一筆，限 admin 寫入） | `data`（JSON 字串）、`timestamp`                 |
 
 ### 欄位設定
 

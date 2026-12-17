@@ -23,6 +23,9 @@ type TClaimsResult = { res: true; email: string } | TFailure;
 
 const USER_COLLECTION = SETTING.mongodb[0].collection;
 
+/** collection of the theme page, read by the public GET /themes route */
+export const THEME_COLLECTION = 'theme';
+
 /** namespace of the custom claims added by the Auth0 post-login action */
 const namespace = () => process.env.AUTH0_CLAIMS_NAMESPACE || 'https://template-netlify-mern/';
 
@@ -44,8 +47,12 @@ export const allowedCollections: string[] = SETTING.mongodb.map((item) => item.c
 export const isAllowedCollection = (collection: unknown): collection is string =>
   typeof collection === 'string' && allowedCollections.includes(collection);
 
-/** the user collection (SETTING.mongodb[0]) is admin only */
-export const requiresAdmin = (collection: string) => collection === USER_COLLECTION;
+/**
+ * the user collection (SETTING.mongodb[0]) and the theme collection are admin only.
+ * themes are written here by admins; everyone reads them through the public GET /themes route.
+ */
+export const requiresAdmin = (collection: string) =>
+  collection === USER_COLLECTION || collection === THEME_COLLECTION;
 
 /** resolves the permission type of a verified email, undefined means no access */
 const resolveType = async (email: string): Promise<UserType | undefined> => {

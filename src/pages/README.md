@@ -15,6 +15,7 @@
 | `user/`         | 使用者管理頁（僅管理員）                                            |
 | `album/`        | 相簿頁                                                              |
 | `editor/`       | 富文字編輯頁                                                        |
+| `theme/`        | 主題管理頁（僅管理員）                                              |
 | `error/`        | 404 頁                                                              |
 | `LICENSE`       | MIT 授權文字                                                        |
 | `.env.defaults` | 前端環境變數範本，複製成 `.env.local` 使用                          |
@@ -81,6 +82,7 @@ index.html
 | `/admin/user`            | `user`         | 僅 `admin`，其他權限會被導向 `/home` |
 | `/admin/album`           | `album`        | 登入即可                             |
 | `/admin/editor`          | `editor`       | 登入即可                             |
+| `/admin/theme`           | `theme`        | 僅 `admin`，其他權限會被導向 `/home` |
 | 其他                     | `error`（404） | —                                    |
 
 > 權限檢查只存在前端畫面。後端 API 沒有驗證，詳見根目錄 [README 的已知限制](../../README.md#已知限制與安全注意事項)。
@@ -125,6 +127,24 @@ index.html
 4. 成功後顯示綠色 Alert。
 
 整個網站只儲存**一份**編輯內容（永遠只讀寫第一筆資料）。
+
+### theme
+
+主題管理頁（僅 `admin`），版面比照 daisyUI theme generator：
+
+| 欄位 | 檔案          | 內容                                                                                                            |
+| :--- | :------------ | :-------------------------------------------------------------------------------------------------------------- |
+| 左   | `list.tsx`    | 主題清單（自訂主題、內建主題），「新增主題」；有覆寫的標「已修改」，還沒存的標「未儲存」                        |
+| 中   | `editor.tsx`  | 20 個顏色（點色塊開 `Popover`：取色器 + 可輸入任何 CSS 顏色，內建主題可還原單一顏色）、三種圓角、邊框粗細、深色 |
+| 右   | `preview.tsx` | 元件預覽：Card、Button、Input、Checkbox、Badge、Progress、Toggle、Alert、Tabs、Table                            |
+
+- 修改先放在頁面狀態（drafts），只影響右側預覽（變數以 inline style 套在預覽外框上）。按「儲存」才寫進 `theme` collection（有資料用 `useUpdate`，沒有用 `useInsert`），並立即套用到全站；「捨棄變更」回到已儲存的狀態。離開頁面時未儲存的修改會遺失。
+- 「使用」把自己的後台切換成這個主題；「CSS」顯示轉換後的 shadcn 變數，可複製到其他專案；「還原預設」移除內建主題的覆寫，自訂主題則是「刪除」。都要按「儲存」才生效。
+- 新增主題會複製目前選取的主題，名稱只允許小寫英數與 `-`（會寫進 `data-theme`）。
+- 預覽裡不放會 portal 到 `body` 的元件（Select、Tooltip…），因為它們吃不到預覽的變數。
+- 預覽的已知落差：Tailwind 的 `dark:` 判斷的是祖先有沒有 `.dark`。在深色後台預覽淺色主題時，Input、outline / destructive Button 仍會套到 `dark:` 樣式（反之亦然），儲存後實際套用時沒有這個問題。
+- `VITE_DEFAULT_THEME` 設成自訂主題時，建置階段不知道它是深色，`dark` class 要等 API 回來才補上。
+- 參數與變數的對應見 [src/settings/README.md 的「主題」](../settings/README.md#主題daisyui-主題移植)。`color.ts` 負責把 `oklch()` 轉成取色器需要的 `#rrggbb`；用取色器選的新顏色直接存 hex。
 
 ### error
 

@@ -15,6 +15,7 @@ import Error from './error';
 import Home from './home';
 import Login from './login';
 import LoginFailed from './login/failed';
+import ThemePage from './theme';
 import User from './user';
 
 const DrawerPage = memo(() => {
@@ -36,6 +37,7 @@ const DrawerPage = memo(() => {
         <Route path='/user' element={<User />} />
         <Route path='/album' element={<Album />} />
         <Route path='/editor' element={<Editor />} />
+        <Route path='/theme' element={<ThemePage />} />
         <Route path='*' element={ComponentLoader()} />
       </Routes>
     </Drawer>

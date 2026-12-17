@@ -166,7 +166,7 @@ Vite + React 19 + TypeScript 前端，搭配 Netlify Functions（Express + serve
     │   ├── loadingProcess/ modal/ tab/ tiptab/ userInfo/
     │   ├── ui/                    # ★ shadcn 元件（CLI 產生，kebab-case 檔名）
     │   └── README.md              # 元件一覽表與撰寫規範
-    ├── hooks/                     # useConnect/Login/Select/Insert/Update/Delete/Upload/Search/Remove/RemoveMany；use-mobile.ts（shadcn）
+    ├── hooks/                     # useConnect/Login/Select/Insert/Update/Delete/Upload/Search/Remove/RemoveMany/Themes；use-mobile.ts（shadcn）
     ├── lib/utils.ts               # cn()（shadcn）
     ├── mocks/                     # browser.ts、handlers.ts、README.md
     ├── pages/                     # ★ Vite root
@@ -174,7 +174,7 @@ Vite + React 19 + TypeScript 前端，搭配 Netlify Functions（Express + serve
     │   ├── index.tsx              # 進入點：Fetcher.install、MSW、掛載 <App />
     │   ├── app.tsx                # AdminApp / UserApp
     │   ├── router.tsx             # 登入流程與路由
-    │   ├── home/ login/ user/ album/ editor/ error/
+    │   ├── home/ login/ user/ album/ editor/ theme/ error/
     │   └── .env.defaults          # 前端環境變數範本
     ├── settings/                  # ★ 前端全域設定（注意是複數）
     │   ├── constant.ts            # 初始值、Context、Reducer
@@ -185,7 +185,8 @@ Vite + React 19 + TypeScript 前端，搭配 Netlify Functions（Express + serve
     │   ├── config.less            # 斷點變數 @SM/@MD/@LG
     │   ├── theme.ts               # 主題切換（applyTheme、getStoredTheme、setStoredTheme、THEMES）
     │   ├── themes.css             # ★ daisyUI 35 套主題轉成的 shadcn 變數（自動產生，不要手改）
-    │   ├── themes.json            # 主題名稱與 scheme 清單（theme.ts、vite.config.ts 讀取）
+    │   ├── themes.json            # 35 套主題的 daisyUI 原始參數（自動產生；theme.ts、主題管理頁、vite.config.ts 讀取）
+    │   ├── themeMap.js / .d.ts    # ★ daisyUI 參數 → shadcn 變數的對應規則（唯一來源，前端與 scripts 共用）
     │   └── global.css             # 引入 tailwind.config.css
     └── vite-env.d.ts              # ImportMetaEnv 型別
 ```
@@ -386,7 +387,7 @@ export const Reducer = (state: IState, action: IAction): IState => {
 
 ### 7.3 後台登入流程（`router.tsx`）
 
-1. `RoutePages` 載入時呼叫 `useConnect` 喚醒資料庫連線（`!res` 才呼叫）。`/api/connect` 是唯一的公開路由。
+1. `RoutePages` 載入時呼叫 `useConnect` 喚醒資料庫連線（`!res` 才呼叫）。`/api/connect` 與 `/api/themes` 是僅有的公開路由。
 2. 顯示順序：`useAuth0().error` 有值 → `<LoginFailed />`；Auth0 `isLoading` → `<LoadingProcess />`；`user` 存在 → `<UserPage />`；否則 `<Login />`。
    **`error` 分支必留**：Auth0 拒絕請求時（audience 不存在、client 未被授權存取該 API）會帶 `?error=...` 導回 `/admin` 且 `user` 為 `undefined`，少了它會無限跳回登入頁。
 3. `UserPage`：
@@ -405,6 +406,7 @@ export const Reducer = (state: IState, action: IAction): IState => {
 | `/admin/user`            | `user`                      | 僅 `admin`，其他權限導向 `/home` |
 | `/admin/album`           | `album`                     | 登入即可                         |
 | `/admin/editor`          | `editor`                    | 登入即可                         |
+| `/admin/theme`           | `theme`                     | 僅 `admin`，其他權限導向 `/home` |
 | 其他                     | `error`（404，`lazy` 載入） | —                                |
 | 前台 `/`                 | `home`（`lazy` 載入）       | —                                |
 | 前台 `*`                 | `error`                     | —                                |
@@ -413,14 +415,15 @@ export const Reducer = (state: IState, action: IAction): IState => {
 
 ### 7.5 各頁面重點
 
-| 頁面     | 重點                                                                                                                                                                                             |
-| :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `home`   | 空白佔位（`TODO: home page`），前後台共用                                                                                                                                                        |
-| `login`  | Auth0 圖片 + 「登入」按鈕，呼叫 `loginWithRedirect()`；圖片放 `login/img/`                                                                                                                       |
-| `user`   | 僅 `admin`；進入時 `useSelect` 取 `SETTING.mongodb[0]`（user）全部資料；`add.tsx` 新增（先取全部，email 重複就報錯），`delete.tsx` 刪除；新增的使用者 email 與 Auth0 登入 email 相同即可通過驗證 |
-| `album`  | 只包 `album` 元件                                                                                                                                                                                |
-| `editor` | `useSelect` 取 `editor` collection；**只讀寫第一筆**（有資料 `useUpdate`，沒有 `useInsert`）；成功顯示綠色 Alert                                                                                 |
-| `error`  | 404；「Contact support」連結用 `VITE_404_CONTACT_ADDRESS`                                                                                                                                        |
+| 頁面     | 重點                                                                                                                                                                                                                                                                             |
+| :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `home`   | 空白佔位（`TODO: home page`），前後台共用                                                                                                                                                                                                                                        |
+| `login`  | Auth0 圖片 + 「登入」按鈕，呼叫 `loginWithRedirect()`；圖片放 `login/img/`                                                                                                                                                                                                       |
+| `user`   | 僅 `admin`；進入時 `useSelect` 取 `SETTING.mongodb[0]`（user）全部資料；`add.tsx` 新增（先取全部，email 重複就報錯），`delete.tsx` 刪除；新增的使用者 email 與 Auth0 登入 email 相同即可通過驗證                                                                                 |
+| `album`  | 只包 `album` 元件                                                                                                                                                                                                                                                                |
+| `theme`  | 主題管理（僅 `admin`），比照 daisyUI theme generator：左主題清單、中參數（20 色、三種圓角、邊框、深色）、右即時預覽。修改先放 drafts，「儲存」寫進 `theme` collection（唯一一筆，`data` 是 JSON 字串；有 `_id` 用 `useUpdate`，否則 `useInsert`）並 `setThemeOverrides` 套用全站 |
+| `editor` | `useSelect` 取 `editor` collection；**只讀寫第一筆**（有資料 `useUpdate`，沒有 `useInsert`）；成功顯示綠色 Alert                                                                                                                                                                 |
+| `error`  | 404；「Contact support」連結用 `VITE_404_CONTACT_ADDRESS`                                                                                                                                                                                                                        |
 
 ### 7.6 新增頁面
 
@@ -458,7 +461,7 @@ export const Reducer = (state: IState, action: IAction): IState => {
 - 開關：`setContext({ type: ActionType.LoadingProcess, state: { enabled: true } })`；`body` 設 `''` 則不顯示文字。
 - `LoadingProcessType`：`Ball='balls'`、`Bars`、`Bubbles`、`Cubes`、`Cylon`、`Spin`、`SpinningBubbles='spinningBubbles'`、`Spokes`。值同時是 `index.less` 的 class 名，與 `svg/loading-<name>.svg` 的 `mask-image` 對應。
 - 新增圖示：加 svg → `index.less` 加同名 class → enum 加成員。
-- 大部分 API hook 會自動開關它（`useSelect` 例外）。
+- 大部分 API hook 會自動開關它（`useSelect`、`useThemes` 例外）。
 
 ### 8.2 `Alert`
 
@@ -512,7 +515,7 @@ shadcn `Button` 的薄包裝，保留舊 API。Props：`children`、`className`�
 後台外框：`Drawer` props 只有 `children`。使用 shadcn `Sidebar`（`SidebarProvider` + `Sidebar` + `SidebarInset`）：`lg`（1024px）以上固定展開，以下變成 `Sheet`，換頁時自動關閉（`setOpenMobile(false)`）。`SidebarProvider` 會寫 `sidebar_state` cookie；shadcn 原本的 `Ctrl/⌘ + B` 快捷鍵已移除（會和編輯器粗體衝突）。
 
 - `navBar.tsx`：標題 `VITE_TITLE`、主題選單（調色盤按鈕 + `DropdownMenuRadioGroup`，37 套含色票；`src/settings/theme.ts`，存 `lesca-local-storage` 的 `theme` 鍵 `{ name }`，未選過時用 `VITE_DEFAULT_THEME`（沒設定時 `shadcn-dark`））；`NavBarMobile` 為手機版（`useSidebar().toggleSidebar`）。
-- `mainBar.tsx`：`SidebarGroup` + `SidebarGroupLabel` 三區：工具（`Album`、`Editor`）、資料（依 `SETTING.mongodb` 自動產生，**略過 index 0**，連結 `/<collection>`）、管理（僅 `admin` 看得到「使用者列表」→ `/user`）；以 `useLocation` 設定 `SidebarMenuButton` 的 `isActive`。
+- `mainBar.tsx`：`SidebarGroup` + `SidebarGroupLabel` 三區：工具（`Album`、`Editor`）、資料（依 `SETTING.mongodb` 自動產生，**略過 index 0 與 `theme`**（`MANAGED_COLLECTIONS`），連結 `/<collection>`）、管理（僅 `admin` 看得到「使用者列表」→ `/user`、「主題管理」→ `/theme`）；以 `useLocation` 設定 `SidebarMenuButton` 的 `isActive`。
 - `userBar.tsx`：比照 shadcn `dashboard-01` 的 `NavUser`。`SidebarMenuButton` 顯示 `Avatar`、名稱、權限 `Badge`（`admin`管理員 / `inHouse`內部人員 / `user`使用者 / `guest`訪客）、email；點擊開 `DropdownMenu`，內有「登出」（Auth0 `logout()`）。
 - 必須在 `BrowserRouter`、`Context.Provider`、Auth0 Provider 內使用。`Tooltip` 需要 `TooltipProvider`：`SidebarProvider` 內建一個，`AdminApp` 最外層也包了一個（給 portal 出去的 Modal 用）。
 
@@ -579,10 +582,10 @@ const [respond, run] = useXxx(); // readonly [state, fetch]
 ```
 
 - `respond` 一開始是 `undefined`，每次 `run` 都會**覆蓋**上一次；用 `useEffect` 監聽它處理結果。同一畫面要同時處理多個請求就各自用獨立的 hook。
-- 大部分 hook 在請求前後自動開關 `LoadingProcess`；**`useSelect` 不會**。
+- 大部分 hook 在請求前後自動開關 `LoadingProcess`；**`useSelect`、`useThemes` 不會**。
 - **業務邏輯一律 HTTP 200**，用 `respond.res`（`boolean`）判斷成功，失敗原因在 `respond.msg`。驗證與連線錯誤例外：`401` / `403` / `400` / `503`（回應格式一樣是 `{ res: false, msg }`）。
 - **hooks 不直接用 `Fetcher`**，一律 import `@/settings/fetcher` 的 `post` / `get`。它在每次請求前用 `getAccessTokenSilently()` 更新 `Authorization` header，access token 過期會自動換新。直接用 `Fetcher` 的請求不會帶 token，後端回 `401`。
-- hook 要在 `Context.Provider` 內使用（呼叫 `useContext(Context)`），`useSelect` 例外。
+- hook 要在 `Context.Provider` 內使用（呼叫 `useContext(Context)`），`useSelect`、`useThemes` 例外。
 - 回應型別：`IRespond = { res, msg, collection, data: TType[] }`；相簿用 `TUploadResult`（`data: TUploadRespond[]`）；`useLogin` 是 `{ res, type, token }`（不是 `IRespond`）。
 
 ### 9.2 Hook 一覽
@@ -600,6 +603,7 @@ const [respond, run] = useXxx(); // readonly [state, fetch]
 | `useSearch`     | `useSearch.ts`     | `{ folder }`（`'*'` 根目錄）                        | `POST search`     | **載入時自動查一次**，`album.folder` 改變也會重查；例外時 `alert()`；選項 `{ auto, silent }`；`run` 回傳結果 |
 | `useRemove`     | `useRemove.ts`     | `{ public_id }`                                     | `POST remove`     | BunnyCDN 模式後端當作儲存路徑 / CDN 網址                                                                     |
 | `useRemoveMany` | `useRemoveMany.ts` | `{ public_ids: string[] }`                          | `POST removeMany` |                                                                                                              |
+| `useThemes`     | `useThemes.ts`     | 無                                                  | `GET themes`      | **公開**；不開 Loading、不需 Context；成功就 `setThemeOverrides` 套用全站；`app.tsx` 的 `App` 載入時呼叫     |
 
 > 非 API hook：`use-mobile.ts` 的 `useIsMobile(breakpoint = 768)`（寬度小於門檻回傳 `true`，`useSyncExternalStore` + `matchMedia`），由 shadcn 產生；`Sidebar` 傳 `1024`，`user/add.tsx` 用預設 768，不經過 `Context`。
 
@@ -628,12 +632,13 @@ const [respond, run] = useXxx(); // readonly [state, fetch]
 
 所有路由在 `netlify/functions/api/api.ts`，路徑名稱取自 `REST_PATH`（後端也 import `src/settings/config`，所以那個檔案**不能引入瀏覽器專屬的東西**）。
 
-**路由註冊順序有語意**：`GET /connect` 註冊在 `router.use(guard)` **之前**，所以是唯一的公開路由；之後的每條路由都必須帶有效的 Auth0 access token。新增公開路由就放在 `guard` 之前，其餘放之後。連線由 `guard` 統一處理，個別路由不必再 `await connect()`。
+**路由註冊順序有語意**：`GET /connect`、`GET /themes` 註冊在 `router.use(guard)` **之前**，所以是僅有的公開路由（`themes` 自己 `await connect()`，只回傳 `theme` collection 那一筆的 `_id`、`data`）；之後的每條路由都必須帶有效的 Auth0 access token。新增公開路由就放在 `guard` 之前，其餘放之後。連線由 `guard` 統一處理，個別路由不必再 `await connect()`。
 
 | 方法與路徑             | 請求                                  | 成功回應                                                         | 處理檔             |
 | :--------------------- | :------------------------------------ | :--------------------------------------------------------------- | :----------------- |
 | `POST /api/login`      | 無（身分來自 access token）           | `{ res: true, type, email }`                                     | `api.ts`           |
 | `GET /api/connect`     | —                                     | `{ res, msg }`                                                   | `connect.ts`       |
+| `GET /api/themes`      | —（**公開**）                         | `{ res, msg, collection, data: [{ _id, data }] 或 [] }`          | `api.ts`           |
 | `POST /api/select`     | `{ collection }`                      | `{ res, msg, collection, data }`                                 | `select.ts`        |
 | `POST /api/insert`     | `{ collection, data }`                | 同上，`data: [新文件]`                                           | `insert.ts`        |
 | `POST /api/insertMany` | `{ collection, data: [...] }`         | 同上                                                             | `insert.ts`        |
@@ -666,7 +671,7 @@ const [respond, run] = useXxx(); // readonly [state, fetch]
 `guardCollection`（只掛資料庫路由）：
 
 1. `collection` 不在 `SETTING.mongodb` 清單內 → `400`（同時擋掉 `__proto__` 之類的 model 查找）。
-2. `collection === SETTING.mongodb[0].collection` 且 `req.identity.type !== admin` → `403`。**`select` 也管制**，否則一般使用者能讀到所有人的 email / 權限，或用 `update` 把自己升成 `admin`。
+2. `requiresAdmin(collection)`（使用者資料表 `SETTING.mongodb[0]` 或 `theme`）且 `req.identity.type !== admin` → `403`。**`select` 也管制**，否則一般使用者能讀到所有人的 email / 權限，或用 `update` 把自己升成 `admin`。
 
 ⚠ **後端不再簽發自己的 token**，`lesca-atobtoa` 已從 `api.ts` 移除。`POST /api/login` 只回報 `{ res, type, email }`。
 
@@ -685,12 +690,13 @@ const [respond, run] = useXxx(); // readonly [state, fetch]
 
 ### 10.5 安全現況
 
-**已處理**：除 `GET /api/connect` 外所有路由驗證 Auth0 access token；`collection` 白名單；使用者資料表（含 `select`）限 `admin`；驗證失敗回 `401` / `403`。
+**已處理**：除 `GET /api/connect`、`GET /api/themes` 外所有路由驗證 Auth0 access token；`collection` 白名單；使用者資料表與 `theme`（含 `select`）限 `admin`；驗證失敗回 `401` / `403`。
 
 **仍是已知限制**（沒被要求時不要順手改，要改先問）：
 
 - **CORS 仍為 `*`**（`netlify.toml` 與 `api.ts` 的 `cors()`）。修改前依 2.6 先向使用者確認。
 - **`GET /api/connect` 公開**，會洩漏資料庫狀態。
+- **`GET /api/themes` 公開**（前台訪客要套用配色），任何人都讀得到主題參數。
 - **圖片路由只檢查登入，不分權限**，任何已驗證使用者都能上傳 / 刪除。
 - **`email_verified` 必須為 `true`**：這是防止他人用第二個 connection 註冊同一 email 冒充管理員的關鍵檢查，但 email 未驗證的管理員會被鎖在外面。
 
@@ -703,6 +709,7 @@ export const SETTING = {
   mongodb: [
     { collection: 'user', schema: { userName, email, type, timestamp } }, // index 0
     { collection: 'editor', schema: { html, timestamp } },
+    { collection: 'theme', schema: { data, timestamp } }, // 主題管理頁，data 是 JSON 字串；限 admin 寫入
   ],
 } as const; // ← 必須保持 as const，型別推導才會成立
 ```
@@ -723,17 +730,17 @@ export const SETTING = {
 - `src/mocks/browser.ts`：`setupWorker(...handlers)`；`src/mocks/handlers.ts` 用 **msw v3 API**：`http.get / http.post` + `HttpResponse.json(...)`（**不是**舊版 `rest` / `res(ctx...)`）。
 - 路徑一律 `mergePath(REST_PATH.xxx)`（來自 `lesca-fetcher`），才會和 `Fetcher` 實際網址一致。
 - 回應格式要符合 `IRespond`（`{ res, msg, collection, data }`），前端才會正常運作。
-- 目前 handlers 只有 `GET connect`（回傳 faker 假資料，欄位與真實 `{ res, msg }` **不同**，只是範例）與 `GET /api`（404 `Out Of Service`）。依賴 `respond.res` 的流程要自己補 handler。
+- 目前 handlers 只有 `GET connect`（回傳 faker 假資料，欄位與真實 `{ res, msg }` **不同**，只是範例）、`GET themes`（空陣列，維持內建主題）與 `GET /api`（404 `Out Of Service`）。依賴 `respond.res` 的流程要自己補 handler。
 - 沒被 handler 比對到的請求會 passthrough。正式環境不要開啟。
 
 ## 13. 樣式（Tailwind v4 + shadcn/ui + Less）
 
 - `src/settings/global.css` 引入 `tailwind.config.css`：Tailwind 4、`tw-animate-css`、`@tailwindcss/typography`，以及 shadcn 的色彩變數（`:root` 淺色、`.dark` 深色、`@theme inline` 對應成 Tailwind 色）。`src/pages/index.tsx` 已 import。**已移除 daisyUI 套件**，不要再寫 `btn`、`card`、`modal`、`base-100` 之類的 daisyUI class（daisyUI 的主題配色已移植成 shadcn 變數，見下一點）。
 - UI 元件在 `src/components/ui/`（shadcn CLI 產生，`components.json` 設定）。**不要寫死 hex 色碼**，用 shadcn 語意色：`bg-background`、`text-foreground`、`bg-muted`、`text-muted-foreground`、`bg-card`、`bg-primary` / `text-primary-foreground`、`text-destructive`、`border`（預設邊框色）。專案另外加了 `success`、`warning`、`info`（含 `-foreground`）。
-- 主題 = `<html data-theme="名稱">`，共 37 套：`shadcn`、`shadcn-dark`（`tailwind.config.css`）+ daisyUI 5.8.3 的 35 套（`src/settings/themes.css`，自動產生，對應規則見 [src/settings/README.md](src/settings/README.md#主題daisyui-主題移植)）。深色主題另加 `class="dark"`。`themes.css` 由 `global.css` 在 `tailwind.config.css` **之後**載入，順序不可調換（同權重，後者勝）。前台由 `index.html` 注入 `VITE_DEFAULT_THEME`（`vite.config.ts` 讀 `themes.json` 決定是否加 `dark`）；後台由 `src/settings/theme.ts` 依 `lesca-local-storage` 的 `theme` 鍵（`{ name }`）切換（`UserPage` 載入時套用、`navBar` 選單切換）。要加自訂主題：在 `tailwind.config.css` 加 `[data-theme='x']` 區塊（不要寫進產生檔），再加到 `theme.ts` 的 `DEFAULT_THEMES`。重新產生 daisyUI 主題用 `scripts/daisy-themes.js`。
+- 主題 = `<html data-theme="名稱">`，共 37 套：`shadcn`、`shadcn-dark`（`tailwind.config.css`）+ daisyUI 5.8.3 的 35 套（`src/settings/themes.css`，自動產生，對應規則見 [src/settings/README.md](src/settings/README.md#主題daisyui-主題移植)）。深色主題另加 `class="dark"`。`themes.css` 由 `global.css` 在 `tailwind.config.css` **之後**載入，順序不可調換（同權重，後者勝）。前台由 `index.html` 注入 `VITE_DEFAULT_THEME`（`vite.config.ts` 讀 `themes.json` 決定是否加 `dark`）；後台由 `src/settings/theme.ts` 依 `lesca-local-storage` 的 `theme` 鍵（`{ name }`）切換（`UserPage` 載入時套用、`navBar` 選單切換）。對應規則只在 `src/settings/themeMap.js`（`scripts/daisy-themes.js` 也 import 它）；改規則後重跑腳本產生 `themes.css`。主題管理頁存的覆寫 / 自訂主題由 `setThemeOverrides` 寫進 `<style id='theme-overrides'>`（選擇器重複兩次提高權重），啟動時 `initThemeOverrides()` 先套用 `lesca-local-storage` 的快取。專案另加的變數：`--tertiary`（daisy accent → Toggle 按下）、`--neutral`（Tooltip）、`--field-radius`（`rounded-field`：Button / Input / Select / Toggle）、`--selector-radius`（`rounded-selector`：Badge；Checkbox 最多 4px）、`--border-width`（接到 Tailwind 的 `--default-border-width`，所有 `border` / `border-b`… 都跟著變）；shadcn 預設值在 `tailwind.config.css`，維持原本外觀。新元件請沿用這些 token（欄位類用 `rounded-field`），不要寫死 `rounded-md`。
 - 層級：Radix 的 `Dialog` / `AlertDialog` / `Popover` / `DropdownMenu` 都是 `z-50`；`Alert`、`LoadingProcess`、相簿上傳佇列用 `z-[60]` 蓋在上面。
 - 新增 shadcn 元件：`npx shadcn@latest add <名稱>`。CLI 會被 `package.json` 的 `packageManager`（yarn）與根目錄的 `deno.lock` 誤導，執行前暫時移走兩者、完成後還原；加 `npm_config_legacy_peer_deps=true`（見 17 的 peer 衝突）；產生的檔案若寫成 `from "cn"`，改成 `@/lib/utils` 並 `npm uninstall cn --legacy-peer-deps`；最後 `npx prettier --write src/components/ui`。
-- 專案改過的 shadcn 檔：`ui/alert.tsx`（`info`/`success`/`warning` variant）、`ui/badge.tsx`（`success`、`destructive-soft` variant；`size='sm'`，高 16px）、`ui/sidebar.tsx`（移除 `Ctrl/⌘ + B` 快捷鍵；`SidebarMenuSkeleton` 寬度改固定值，避開 `react-hooks/purity`；桌面門檻改為 1024px，`md:` 全改 `lg:`）、`hooks/use-mobile.ts`（改用 `useSyncExternalStore`，避開 `react-hooks/set-state-in-effect`；可傳門檻）。重新 `add` 這些元件會蓋掉修改，要先比對。
+- 專案改過的 shadcn 檔：`ui/alert.tsx`（`info`/`success`/`warning` variant）、`ui/badge.tsx`（`success`、`destructive-soft` variant；`size='sm'`，高 16px）、`ui/sidebar.tsx`（移除 `Ctrl/⌘ + B` 快捷鍵；`SidebarMenuSkeleton` 寬度改固定值，避開 `react-hooks/purity`；桌面門檻改為 1024px，`md:` 全改 `lg:`）、`hooks/use-mobile.ts`（改用 `useSyncExternalStore`，避開 `react-hooks/set-state-in-effect`；可傳門檻）；主題 token：`ui/button.tsx`、`ui/input.tsx`、`ui/select.tsx`（trigger）、`ui/toggle.tsx`、`ui/toggle-group.tsx` 改 `rounded-field`，`ui/badge.tsx` 改 `rounded-selector`，`ui/checkbox.tsx` 改 `rounded-[min(var(--selector-radius),4px)]`，`ui/toggle.tsx` 按下狀態改 `bg-tertiary`，`ui/tooltip.tsx` 改 `bg-neutral`（各檔第一行有註解）；`ui/field.tsx` 已安裝（未修改）。重新 `add` 這些元件會蓋掉修改，要先比對。
 - 只有 `loadingProcess` 與 `tiptab` 需要 `.less`（`mask-image`、編輯器內容樣式）；`pages/user/index.less` 處理頁面高度。Less 斷點在 `src/settings/config.less`：`@SM: 768px; @MD: 1024px; @LG: 1280px`。`vite.config.ts` 設定了 Less `math: 'always'` 與全域變數 `mainColor`。
 - 合併動態 class 用 `twMerge` 或 `cn()`。
 
@@ -754,7 +761,7 @@ skill 與本專案衝突時，**以本檔為準**：
 | overlay 元件不要手動加 `z-index`                            | Radix overlay 不加；`Alert`、`LoadingProcess`、相簿上傳佇列不是 overlay 元件，維持 `z-[60]`                                         |
 | Radix 專案的 toast 用 `sonner`                              | 全域通知沿用 `ActionType.Alert`（8.2）；要改用 `sonner` 先問使用者                                                                  |
 | 圖示依 `iconLibrary`（`lucide`）                            | 新寫的 UI 用 `lucide-react`；既有的 `react-icons` 不必為此改寫                                                                      |
-| 表單用 `Field` 系列                                         | `field` 元件尚未安裝，第一次需要時 `add field`                                                                                      |
+| 表單用 `Field` 系列                                         | 已安裝 `ui/field.tsx`（`src/pages/theme` 有範例），直接用                                                                           |
 
 - skill 安裝前寫的既有程式碼不一定符合規範。**修改到的地方順手改成符合**，但沒被要求時不要大範圍重構。
 - 更新 skill：`npx skills update shadcn -p`（會改 `skills-lock.json`）。安裝時 skills.sh 的稽核曾標記風險（Socket：`gptMalware`；Snyk：MEDIUM），已人工檢查內容只有文件與一支只讀檔案的 `scripts/showcase-coverage.mjs`；**更新後要再看一次 diff** 才 commit。
